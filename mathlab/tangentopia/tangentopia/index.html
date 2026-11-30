@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Tangentopia</title>
+<meta name="description" content="Tangentopia, by Rajib Belbase: a Calculus I learning game. Learn each topic, then ride a curve through limits, derivatives, tangent lines and integrals to earn your badge.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="icon" type="image/png" href="logo/tangentopia-logo-512.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#10281c"/><path d="M84 424 Q256 -64 428 424" fill="none" stroke="#eaf4e4" stroke-width="36" stroke-linecap="round"/><line x1="256" y1="180" x2="256" y2="424" stroke="#ffd447" stroke-width="16" stroke-linecap="round" stroke-dasharray="2 30"/><line x1="112" y1="180" x2="400" y2="180" stroke="#e2412f" stroke-width="28" stroke-linecap="round"/><circle cx="256" cy="180" r="32" fill="#ffd447" stroke="#10281c" stroke-width="10"/></svg>
+    <span>Tangentopia</span>
+    <small class="byline">by Rajib Belbase</small>
+  </div>
+  <div class="totals">
+    <span id="tStars">0 / 21 stars</span><span id="tScore">0 pts</span>
+    <button class="navbtn" id="navRules" type="button">Rules</button>
+    <button class="navbtn" id="navBadges" type="button">Badges</button>
+  </div>
+</header>
+
+<main>
+  <!-- WELCOME / RULES -->
+  <section id="welcome" class="screen band" hidden>
+    <article class="card welcome">
+      <div class="whead">
+        <div>
+          <p class="qnum">A Calculus I learning adventure</p>
+          <h1 class="wtitle">Welcome to Tangentopia</h1>
+          <p>Seven stops along one curve: limits, the power rule, product and quotient rules, the chain rule, tangent lines, and integrals, ending with the Summit Exam. Learn each topic first, then play.</p>
+        </div>
+        <svg class="wart" viewBox="0 0 512 512" role="img" aria-label="Tangentopia logo"><rect width="512" height="512" rx="112" fill="#10281c"/><path d="M84 424 Q256 -64 428 424" fill="none" stroke="#eaf4e4" stroke-width="36" stroke-linecap="round"/><line x1="256" y1="180" x2="256" y2="424" stroke="#ffd447" stroke-width="16" stroke-linecap="round" stroke-dasharray="2 30"/><line x1="112" y1="180" x2="400" y2="180" stroke="#e2412f" stroke-width="28" stroke-linecap="round"/><circle cx="256" cy="180" r="32" fill="#ffd447" stroke="#10281c" stroke-width="10"/></svg>
+      </div>
+      <div class="wgrid">
+        <section>
+          <h3>Game rules</h3>
+          <ol class="ruleslist">
+            <li><b>Learn first.</b> Every stop opens with a short lesson: definitions, key rules, worked examples and common mistakes.</li>
+            <li>Each stop has <b>8 questions</b>. The Summit Exam has 12.</li>
+            <li>You get <b>3 hearts</b> per stop. A wrong answer, or running out of time, costs one heart.</li>
+            <li>A correct answer scores <b>100 points</b>, plus a <b>streak bonus</b> of +25 for each answer in a row (up to +100).</li>
+            <li><b>Speed bonus:</b> answer correctly within 15 seconds for +50, or within 30 seconds for +25. There is no penalty for taking your time.</li>
+            <li><b>Hints</b> halve that question's points and remove its speed bonus, but never cost a heart.</li>
+            <li><b>Clear a stop</b> with 60% correct and at least one heart left. 70% earns two stars; a perfect run earns three.</li>
+            <li><b>Timed mode</b> (optional): 60 seconds per question, 90 for graph questions. The Summit Exam is always timed.</li>
+            <li>Clearing a stop unlocks the next. Replay any stop to raise your best score and stars.</li>
+            <li><b>Clear all 7 stops to earn the Tangentopia badge:</b> Bronze, Silver (14+ stars) or Gold (all 21 stars). Collect achievements along the way.</li>
+          </ol>
+        </section>
+        <section class="wside">
+          <h3>Your settings</h3>
+          <label class="flabel" for="pname">Your name, as it should appear on your badge</label>
+          <input id="pname" type="text" maxlength="32" autocomplete="name" placeholder="First and last name">
+          <label class="switch"><input type="checkbox" id="optTimed"><span>Timed mode for every stop</span></label>
+          <label class="switch"><input type="checkbox" id="optFx" checked><span>Sound and confetti</span></label>
+          <button class="primary big" id="welcomeGo" type="button">Start my journey</button>
+          <p class="small">You can change these any time from <b>Rules</b> at the top.</p>
+          <p class="small playcount2" id="playCount2" hidden></p>
+        </section>
+      </div>
+    </article>
+  </section>
+
+  <!-- MAP -->
+  <section id="map" class="screen band" hidden>
+    <div class="maphead">
+      <h1>Ride the curve from limits to integrals</h1>
+      <p>Seven stops on one function. At each stop, read a short lesson, then play. Clear all seven to earn your badge.</p>
+    </div>
+    <div class="mapgrid">
+      <div class="fig mapfig" id="mapfig"><svg id="mapsvg" role="img" aria-label="Level map drawn along a curve"></svg></div>
+      <aside class="levelcard" id="levelcard"></aside>
+    </div>
+    <p class="playcount" id="playCount" hidden></p>
+    <section class="card teacherbox" id="teacherBox" hidden>
+      <h3>Teacher panel</h3>
+      <form id="pinForm" class="pinform">
+        <label class="flabel" for="pinIn">Teacher PIN</label>
+        <input id="pinIn" type="password" autocomplete="off" inputmode="text">
+        <button class="primary" type="submit">Open</button>
+        <p class="small" id="pinOut" aria-live="polite"></p>
+      </form>
+      <div id="teacherTools" hidden>
+        <p class="small">Only people who open the game with <b>#teacher</b> (or <b>?teacher</b>) at the end of the address and know the PIN see this panel. Students playing from the normal link never see it.</p>
+        <div class="ttools">
+          <div>
+            <h4>This device</h4>
+            <p class="small">Progress is saved only in each browser.</p>
+            <p><button class="ghost" id="unlockAll" type="button">Unlock every stop</button> <button class="ghost" id="resetAll" type="button">Reset all progress</button></p>
+          </div>
+          <div>
+            <h4>How many played</h4>
+            <p class="small" id="statsLine">The anonymous play counter is off. Add your GoatCounter code in config.js to turn it on.</p>
+          </div>
+        </div>
+        <h4>Check a badge code</h4>
+        <p class="small">Type in exactly what the student's badge shows.</p>
+        <form id="verify" class="vform">
+          <input id="vName" type="text" aria-label="Name on badge" placeholder="Name">
+          <input id="vStars" type="number" inputmode="numeric" aria-label="Stars on badge" placeholder="Stars">
+          <input id="vScore" type="number" inputmode="numeric" aria-label="Points on badge" placeholder="Points">
+          <input id="vCode" type="text" aria-label="Badge code" placeholder="Code">
+          <button class="ghost" type="submit">Check</button>
+        </form>
+        <p class="small" id="vOut" aria-live="polite"></p>
+        <h4>Make a new PIN</h4>
+        <form id="newPin" class="pinform">
+          <input id="newPinIn" type="text" autocomplete="off" aria-label="New PIN" placeholder="New PIN (at least 6 characters)">
+          <button class="ghost" type="submit">Make line</button>
+        </form>
+        <pre class="pinline" id="newPinOut" hidden></pre>
+        <p class="small">Copy the line into <b>config.js</b> in place of the teacherPinHash line, then upload config.js to GitHub again.</p>
+        <p><button class="linkbtn" id="teacherOut" type="button">Close the teacher panel on this device</button></p>
+      </div>
+    </section>
+  </section>
+
+  <!-- LEARN -->
+  <section id="learn" class="screen band" hidden>
+    <div class="hud">
+      <button class="ghost" id="learnBack" type="button">Map</button>
+      <div class="hudname" id="learnName"></div>
+    </div>
+    <article class="lesson" id="lesson"></article>
+  </section>
+
+  <!-- PLAY -->
+  <section id="play" class="screen band" hidden>
+    <div class="hud">
+      <button class="ghost" id="quit" type="button">Map</button>
+      <div class="hudname" id="hudName"></div>
+      <div class="hearts" id="hearts" aria-label="Hearts"></div>
+      <div class="hudscore"><span id="hudScore">0</span> pts<span class="streak" id="hudStreak"></span></div>
+    </div>
+    <div class="track" id="track"></div>
+    <div class="tbar" id="tbar"><i id="tfill"></i><span id="tleft"></span></div>
+    <article class="card qcard">
+      <div class="qtop">
+        <p class="qnum" id="qnum"></p>
+        <button class="ghost hintbtn" id="hintBtn" type="button">Hint</button>
+      </div>
+      <div class="prompt" id="prompt"></div>
+      <div class="hint" id="hintBox" hidden aria-live="polite"></div>
+      <div class="fig qfig" id="qfig" hidden><svg id="qsvg" role="img" aria-label="Graph for this question"></svg></div>
+      <div class="choices" id="choices"></div>
+      <div class="slopectl" id="slopectl" hidden>
+        <label for="slope">Slope of the red line</label>
+        <input id="slope" type="range" min="-6" max="6" step="0.1" value="0">
+        <output id="slopeOut">m = 0.0</output>
+        <button class="primary" id="slopeCheck" type="button">Check</button>
+      </div>
+      <div class="feedback" id="feedback" hidden aria-live="polite">
+        <p class="verdict" id="verdict"></p>
+        <div class="explain" id="explain"></div>
+        <button class="primary" id="next" type="button">Next question</button>
+      </div>
+    </article>
+  </section>
+
+  <!-- RESULTS -->
+  <section id="done" class="screen band" hidden>
+    <article class="card result">
+      <div class="resulttop">
+        <div>
+          <p class="qnum" id="rName"></p>
+          <h2 id="rTitle"></h2>
+          <p id="rLine"></p>
+        </div>
+        <div class="rstars" id="rStars"></div>
+      </div>
+      <div class="rextra" id="rExtra"></div>
+      <div class="rbtns">
+        <button class="primary" id="rNext" type="button">Next stop</button>
+        <button class="primary" id="rBadge" type="button" hidden>See your badge</button>
+        <button class="ghost" id="rRetry" type="button">Play again</button>
+        <button class="ghost" id="rMap" type="button">Map</button>
+      </div>
+      <div id="review"></div>
+    </article>
+  </section>
+
+  <!-- BADGES -->
+  <section id="badges" class="screen band" hidden>
+    <div class="hud">
+      <button class="ghost" id="badgesBack" type="button">Map</button>
+      <div class="hudname">Badge and achievements</div>
+    </div>
+    <article class="card badgecard">
+      <div class="badgeart" id="badgeArt"></div>
+      <div class="badgeinfo" id="badgeInfo"></div>
+    </article>
+    <article class="card achcard">
+      <h3>Achievements <span class="small" id="achCount"></span></h3>
+      <div class="achgrid" id="achList"></div>
+    </article>
+  </section>
+</main>
+
+<div class="toast" id="toast" hidden role="status"></div>
+<canvas id="confetti" hidden aria-hidden="true"></canvas>
+
+<footer class="foot band"><b>Tangentopia was created by Rajib Belbase.</b> Lessons follow the topics and section numbering of James Stewart, Daniel Clegg and Saleem Watson, <i>Calculus</i>, 9th edition (not the Early Transcendentals version); section numbers differ in other editions. Questions are generated fresh each round. Progress is saved in this browser only.</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="config.js"></script>
+<script src="lessons.js"></script>
+<script src="questions.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
