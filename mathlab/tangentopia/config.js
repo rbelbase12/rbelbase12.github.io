@@ -11,5 +11,5 @@
       the address, sign in, and use "Make a new PIN". Paste the line it gives you below. */
 window.TANGENTOPIA_CONFIG = {
   goatcounter: '',
-  teacherPinHash: 'a47bd8c7a96339740b30b4bf75f5a0995f0d6cb63630c939e841207266c73184'
+  teacherPinHash: '4027ec2f94601dd08099b6f02a2502c883f8e09523d27ddf6180d48bb9d342be'
 };
