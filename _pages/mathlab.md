@@ -14,10 +14,10 @@ Enter any function, piece by piece if it has jumps, and get its Fourier coeffici
 
 [Open the Fourier Series Lab →](/mathlab/fourier-series/){: .btn .btn--primary}
 
-### [Tangentopia: Calculus I Game](/mathlab/tangentopia/)
+### [Tangentopia: Calculus I Game](/mathlab/tangentopia/tangentopia)
 
 A Calculus I learning game. Read a short lesson, then ride a curve through seven stops: limits, the power rule, product and quotient rules, the chain rule, tangent lines and integrals, ending with the Summit Exam. Hints, achievements, and a Bronze, Silver or Gold badge for clearing every stop.
 
-[Play Tangentopia →](/mathlab/tangentopia/){: .btn .btn--primary}
+[Play Tangentopia →](/mathlab/tangentopia/tangentopia){: .btn .btn--primary}
 
 *More labs coming soon.*
