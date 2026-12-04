@@ -46,6 +46,7 @@
     const den = p === 1 ? 'x' : `x^{${p}}`;
     return (c < 0 ? '-' : '') + R`\frac{${Math.abs(c)}}{${den}}`;
   }
+  const cf = (t) => (t === '1' ? '' : t === '-1' ? '-' : t);
   const fx = (k, den) => (k < 0 ? '-' : '') + R`\frac{${Math.abs(k)}}{${den}}`;
 
   // Build a 4-choice multiple-choice question; duplicates are dropped
@@ -100,7 +101,7 @@
       });
     },
     trig() {
-      const k = rnd(2, 7), m = pick([1, 1, 2, 3]);
+      const k = rnd(2, 9), m = pick([1, 1, 2, 3, 4, 5]);
       const ans = fr(k, m);
       return mc({
         prompt: R`Evaluate $\displaystyle\lim_{x\to 0} \frac{\sin(${k}x)}{${m === 1 ? '' : m}x}$`,
@@ -145,13 +146,22 @@
       });
     },
     root() {
-      const a = nz(2, 8);
-      const g = gcd(a, 2), num = a / g, den = 2 / g;
-      const ans = den === 1 ? R`\frac{${num}}{\sqrt{x}}` : R`\frac{${num}}{2\sqrt{x}}`;
+      const a = rnd(1, 9), A = a === 1 ? '' : a;
+      if (Math.random() < 0.5) {
+        const g = gcd(a, 2), num = a / g, den = 2 / g;
+        const ans = den === 1 ? R`\frac{${num}}{\sqrt{x}}` : R`\frac{${num}}{2\sqrt{x}}`;
+        return mc({
+          prompt: R`Find $f'(x)$ for $f(x) = ${A}\sqrt{x}$`,
+          ans, wrong: [R`\frac{${a}}{\sqrt{x}}`, cf(fr(a, 2)) + R`\sqrt{x}`, fr(2 * a, 3) + R`x^{3/2}`, '-' + ans, R`\frac{${2 * a}}{\sqrt{x}}`],
+          explain: R`Write $\sqrt{x} = x^{1/2}$. Then $\frac{d}{dx}\,${A}x^{1/2} = ${a}\cdot\tfrac12 x^{-1/2} = ${ans}$.`
+        });
+      }
+      const g = gcd(a, 3), num = a / g, den = 3 / g;
+      const ans = den === 1 ? R`\frac{${num}}{\sqrt[3]{x^2}}` : R`\frac{${num}}{3\sqrt[3]{x^2}}`;
       return mc({
-        prompt: R`Find $f'(x)$ for $f(x) = ${a}\sqrt{x}$`,
-        ans, wrong: [R`\frac{${a}}{\sqrt{x}}`, fr(a, 2) + R`\sqrt{x}`, fr(2 * a, 3) + R`x^{3/2}`, '-' + ans],
-        explain: R`Write $\sqrt{x} = x^{1/2}$. Then $\frac{d}{dx}\,${a}x^{1/2} = ${a}\cdot\tfrac12 x^{-1/2} = ${ans}$.`
+        prompt: R`Find $f'(x)$ for $f(x) = ${A}\sqrt[3]{x}$`,
+        ans, wrong: [R`\frac{${a}}{\sqrt[3]{x^2}}`, cf(fr(a, 3)) + R`\sqrt[3]{x^2}`, fr(3 * a, 4) + R`x^{4/3}`, '-' + ans, R`\frac{${a}}{3\sqrt[3]{x}}`],
+        explain: R`Write $\sqrt[3]{x} = x^{1/3}$. Then $\frac{d}{dx}\,${A}x^{1/3} = ${a}\cdot\tfrac13 x^{-2/3} = ${ans}$, since $\tfrac13 - 1 = -\tfrac23$.`
       });
     },
     evaluate() {
@@ -169,14 +179,14 @@
   /* ---------- Level 3: Product and quotient rules ---------- */
   const prodquo = {
     product() {
-      const n = rnd(2, 4);
-      const X = mono(1, 1, n).s, D = mono(n, 1, n - 1).s, X1 = mono(1, 1, n - 1).s;
+      const n = rnd(2, 5), c = pick([1, 1, 2, 3, 4]);
+      const X = mono(c, 1, n).s, D = mono(n * c, 1, n - 1).s, X1 = mono(c, 1, n - 1).s;
       const v = pick(['exp', 'sin', 'cos', 'ln']);
       let f, ans, wrong, vt, vd;
       if (v === 'exp') { vt = 'e^x'; vd = 'e^x'; f = X + 'e^x'; ans = R`${D}e^x + ${X}e^x`; wrong = [D + 'e^x', R`${D}e^x - ${X}e^x`, R`${X}e^x`]; }
       if (v === 'sin') { vt = R`\sin x`; vd = R`\cos x`; f = X + R`\sin x`; ans = R`${D}\sin x + ${X}\cos x`; wrong = [D + R`\cos x`, R`${D}\sin x - ${X}\cos x`, R`${D}\cos x + ${X}\sin x`]; }
       if (v === 'cos') { vt = R`\cos x`; vd = R`-\sin x`; f = X + R`\cos x`; ans = R`${D}\cos x - ${X}\sin x`; wrong = ['-' + D + R`\sin x`, R`${D}\cos x + ${X}\sin x`, R`${D}\sin x - ${X}\cos x`]; }
-      if (v === 'ln') { vt = R`\ln x`; vd = R`\tfrac{1}{x}`; f = X + R`\ln x`; ans = R`${D}\ln x + ${X1}`; wrong = [mono(n, 1, n - 2).s, D + R`\ln x`, R`${D}\ln x - ${X1}`]; }
+      if (v === 'ln') { vt = R`\ln x`; vd = R`\tfrac{1}{x}`; f = X + R`\ln x`; ans = R`${D}\ln x + ${X1}`; wrong = [mono(n * c, 1, n - 2).s, D + R`\ln x`, R`${D}\ln x - ${X1}`]; }
       return mc({
         prompt: R`Differentiate $f(x) = ${f}$`, ans, wrong,
         explain: R`Product rule: $(uv)' = u'v + uv'$. Here $u = ${X}$, $u' = ${D}$, $v = ${vt}$, $v' = ${vd}$. A common slip is writing $u'v'$, which is not the derivative of a product.`
@@ -194,17 +204,21 @@
       });
     },
     trigQuotient() {
-      if (Math.random() < 0.5) {
-        return mc({
-          prompt: R`Differentiate $f(x) = \dfrac{\sin x}{x}$`,
-          ans: R`\frac{x\cos x - \sin x}{x^2}`, wrong: [R`\frac{\sin x - x\cos x}{x^2}`, R`\cos x`, R`\frac{x\cos x + \sin x}{x^2}`],
-          explain: R`Quotient rule with $u = \sin x$, $v = x$: $\frac{u'v - uv'}{v^2} = \frac{(\cos x)(x) - (\sin x)(1)}{x^2}$. Order matters: the $u'v$ term comes first.`
-        });
-      }
+      const u = pick(['sin', 'cos', 'exp', 'ln']), p = pick([1, 1, 2]);
+      const U = { sin: R`\sin x`, cos: R`\cos x`, exp: 'e^x', ln: R`\ln x` }[u];
+      const Ud = { sin: R`\cos x`, cos: R`-\sin x`, exp: 'e^x', ln: R`\tfrac{1}{x}` }[u];
+      const V = p === 1 ? 'x' : 'x^2', Vd = p === 1 ? '1' : '2x';
+      const P = p === 1 ? '' : '2';
+      // simplified top: x*u' - p*u, over x^(p+1)
+      const top = { sin: R`x\cos x - ${P}\sin x`, cos: R`-x\sin x - ${P}\cos x`, exp: R`xe^x - ${P}e^x`, ln: R`1 - ${P}\ln x` }[u];
+      const swap = { sin: R`${P}\sin x - x\cos x`, cos: R`x\sin x + ${P}\cos x`, exp: R`${P}e^x - xe^x`, ln: R`${P}\ln x - 1` }[u];
+      const plus = { sin: R`x\cos x + ${P}\sin x`, cos: R`-x\sin x + ${P}\cos x`, exp: R`xe^x + ${P}e^x`, ln: R`1 + ${P}\ln x` }[u];
+      const D = p === 1 ? 'x^2' : 'x^3';
+      const naive = p === 1 ? Ud : u === 'ln' ? R`\frac{1}{2x^2}` : R`\frac{${Ud}}{2x}`;
       return mc({
-        prompt: R`Differentiate $f(x) = \dfrac{e^x}{x}$`,
-        ans: R`\frac{xe^x - e^x}{x^2}`, wrong: [R`\frac{e^x - xe^x}{x^2}`, R`e^x`, R`\frac{xe^x + e^x}{x^2}`],
-        explain: R`Quotient rule with $u = e^x$, $v = x$: $\frac{(e^x)(x) - (e^x)(1)}{x^2}$, which can also be written $\frac{e^x(x-1)}{x^2}$.`
+        prompt: R`Differentiate $f(x) = \dfrac{${U}}{${V}}$`,
+        ans: R`\frac{${top}}{${D}}`, wrong: [R`\frac{${swap}}{${D}}`, R`\frac{${plus}}{${D}}`, naive, R`\frac{${top}}{${p === 1 ? 'x' : 'x^4'}}`],
+        explain: R`Quotient rule with $u = ${U}$, $v = ${V}$: $\frac{u'v - uv'}{v^2} = \frac{(${Ud})(${V}) - (${U})(${Vd})}{${p === 1 ? 'x^2' : 'x^4'}}$.${p === 2 ? ' Cancel one factor of $x$ from top and bottom.' : ''} So $f'(x) = \frac{${top}}{${D}}$. Order matters: the $u'v$ term comes first.`
       });
     }
   };
@@ -221,26 +235,36 @@
       });
     },
     trigInner() {
-      const k = rnd(2, 5);
-      if (Math.random() < 0.5) {
+      const k = rnd(2, 5), n = pick([2, 3]), kn = k * n;
+      const I = `${k}x^{${n}}`, Id = `${kn}x${n - 1 === 1 ? '' : '^{' + (n - 1) + '}'}`;
+      const o = pick(['sin', 'cos', 'exp']);
+      if (o === 'sin') {
         return mc({
-          prompt: R`Differentiate $y = \sin(${k}x^2)$`,
-          ans: R`${2 * k}x\cos(${k}x^2)`, wrong: [R`\cos(${k}x^2)`, R`${2 * k}x\sin(${k}x^2)`, R`-${2 * k}x\cos(${k}x^2)`, R`\cos(${2 * k}x)`],
-          explain: R`Outside: $\sin u \to \cos u$. Inside: $${k}x^2 \to ${2 * k}x$. Keep the inside unchanged in the outer derivative, then multiply: $\cos(${k}x^2)\cdot ${2 * k}x$.`
+          prompt: R`Differentiate $y = \sin(${I})$`,
+          ans: R`${Id}\cos(${I})`, wrong: [R`\cos(${I})`, R`${Id}\sin(${I})`, R`-${Id}\cos(${I})`, R`\cos(${Id})`],
+          explain: R`Outside: $\sin u \to \cos u$. Inside: $${I} \to ${Id}$. Keep the inside unchanged in the outer derivative, then multiply: $\cos(${I})\cdot ${Id}$.`
+        });
+      }
+      if (o === 'cos') {
+        return mc({
+          prompt: R`Differentiate $y = \cos(${I})$`,
+          ans: R`-${Id}\sin(${I})`, wrong: [R`-\sin(${I})`, R`${Id}\sin(${I})`, R`-${Id}\cos(${I})`, R`-\sin(${Id})`],
+          explain: R`Outside: $\cos u \to -\sin u$. Inside: $${I} \to ${Id}$. Multiply: $-\sin(${I})\cdot ${Id}$.`
         });
       }
       return mc({
-        prompt: R`Differentiate $y = e^{${k}x^2}$`,
-        ans: R`${2 * k}xe^{${k}x^2}`, wrong: [R`e^{${k}x^2}`, R`${k}x^2e^{${k}x^2 - 1}`, R`e^{${2 * k}x}`],
-        explain: R`The derivative of $e^u$ is $e^u\cdot u'$. With $u = ${k}x^2$, $u' = ${2 * k}x$, so $y' = ${2 * k}xe^{${k}x^2}$. The exponent does not drop by one: that rule is for $x^n$, not $e^u$.`
+        prompt: R`Differentiate $y = e^{${I}}$`,
+        ans: R`${Id}e^{${I}}`, wrong: [R`e^{${I}}`, R`${I}e^{${I} - 1}`, R`e^{${Id}}`, R`${kn}e^{${I}}`],
+        explain: R`The derivative of $e^u$ is $e^u\cdot u'$. With $u = ${I}$, $u' = ${Id}$, so $y' = ${Id}e^{${I}}$. The exponent does not drop by one: that rule is for $x^n$, not $e^u$.`
       });
     },
     sqrtInner() {
-      const c = rnd(1, 9);
+      const a = rnd(1, 4), c = rnd(1, 9), A = a === 1 ? '' : a;
+      const I = `${A}x^2 + ${c}`;
       return mc({
-        prompt: R`Differentiate $y = \sqrt{x^2 + ${c}}$`,
-        ans: R`\frac{x}{\sqrt{x^2 + ${c}}}`, wrong: [R`\frac{1}{2\sqrt{x^2 + ${c}}}`, R`\frac{2x}{\sqrt{x^2 + ${c}}}`, R`\frac{x}{2\sqrt{x^2 + ${c}}}`],
-        explain: R`Write $y = (x^2 + ${c})^{1/2}$. Outside: $\tfrac12 u^{-1/2}$. Inside: $2x$. Product: $\frac{2x}{2\sqrt{x^2+${c}}} = \frac{x}{\sqrt{x^2+${c}}}$.`
+        prompt: R`Differentiate $y = \sqrt{${I}}$`,
+        ans: R`\frac{${A}x}{\sqrt{${I}}}`, wrong: [R`\frac{1}{2\sqrt{${I}}}`, R`\frac{${2 * a}x}{\sqrt{${I}}}`, R`\frac{${A}x}{2\sqrt{${I}}}`, R`\frac{${a === 1 ? 2 : A}x}{\sqrt{${I}}}`, R`\frac{x}{\sqrt{${I}}}`],
+        explain: R`Write $y = (${I})^{1/2}$. Outside: $\tfrac12 u^{-1/2}$. Inside: $${2 * a}x$. Product: $\frac{${2 * a}x}{2\sqrt{${I}}} = \frac{${A}x}{\sqrt{${I}}}$.`
       });
     },
     lnInner() {
@@ -252,12 +276,21 @@
       });
     },
     powerOfTrig() {
-      const n = rnd(2, 4);
-      const c = n - 1 === 1 ? R`\cos x` : R`\cos^{${n - 1}} x`, s = n - 1 === 1 ? R`\sin x` : R`\sin^{${n - 1}} x`;
+      const n = rnd(2, 5), k = pick([1, 1, 2, 3]), K = k === 1 ? '' : k;
+      const ax = `${K}x`, nk = n * k;
+      const pw = (f, m) => ('\\' + f + (m === 1 ? '' : `^{${m}}`) + `(${ax})`).replace('(x)', ' x');
+      const C = pw('cos', n - 1), S = pw('sin', n - 1), c1 = pw('cos', 1), s1 = pw('sin', 1);
+      if (Math.random() < 0.5) {
+        return mc({
+          prompt: R`Differentiate $y = ${pw('cos', n)}$`,
+          ans: R`-${nk}${C}${s1}`, wrong: [R`${nk}${C}`, R`-${nk}${S}`, R`${nk}${C}${s1}`, R`-${n}${C}${s1}`, R`-${nk}${C}`],
+          explain: R`$${pw('cos', n)}$ means $(${c1})^{${n}}$. Outside: $${n}u^{${n - 1}}$. Inside: $${c1} \to -${K}${s1}$. Multiply to get $-${nk}${C}${s1}$.`
+        });
+      }
       return mc({
-        prompt: R`Differentiate $y = \cos^{${n}} x$`,
-        ans: R`-${n}${c}\sin x`, wrong: [R`${n}${c}`, R`-${n}${s}`, R`${n}${c}\sin x`],
-        explain: R`$\cos^{${n}} x$ means $(\cos x)^{${n}}$. Outside: $${n}u^{${n - 1}}$. Inside: $\cos x \to -\sin x$. Multiply to get $-${n}${c}\sin x$.`
+        prompt: R`Differentiate $y = ${pw('sin', n)}$`,
+        ans: R`${nk}${S}${c1}`, wrong: [R`${nk}${S}`, R`${nk}${C}`, R`-${nk}${S}${c1}`, R`${n}${S}${c1}`, R`${nk}${S}${s1}`],
+        explain: R`$${pw('sin', n)}$ means $(${s1})^{${n}}$. Outside: $${n}u^{${n - 1}}$. Inside: $${s1} \to ${K}${c1}$. Multiply to get $${nk}${S}${c1}$.`
       });
     }
   };
@@ -339,38 +372,41 @@
       });
     },
     trig() {
-      const k = rnd(2, 6);
+      const k = rnd(2, 6), a = pick([1, 1, 2, 3, 4]), A = a === 1 ? '' : a;
+      const q = fr(a, k), Q = q === '1' ? '' : q;
       if (Math.random() < 0.5) {
         return mc({
-          prompt: R`Find $\displaystyle\int \cos(${k}x)\,dx$`,
-          ans: R`\frac{1}{${k}}\sin(${k}x) + C`, wrong: [R`${k}\sin(${k}x) + C`, R`-\frac{1}{${k}}\sin(${k}x) + C`, R`\sin(${k}x) + C`],
-          explain: R`Since $\frac{d}{dx}\sin(${k}x) = ${k}\cos(${k}x)$, you need a factor of $\frac{1}{${k}}$ to cancel the ${k} that the chain rule creates.`
+          prompt: R`Find $\displaystyle\int ${A}\cos(${k}x)\,dx$`,
+          ans: R`${Q}\sin(${k}x) + C`, wrong: [R`${a * k}\sin(${k}x) + C`, R`-${Q}\sin(${k}x) + C`, R`${A}\sin(${k}x) + C`, R`${Q}\cos(${k}x) + C`],
+          explain: R`Since $\frac{d}{dx}\sin(${k}x) = ${k}\cos(${k}x)$, divide by ${k} to cancel the factor the chain rule creates: $${A}\cdot\frac{1}{${k}}\sin(${k}x) + C = ${Q}\sin(${k}x) + C$.`
         });
       }
       return mc({
-        prompt: R`Find $\displaystyle\int \sin(${k}x)\,dx$`,
-        ans: R`-\frac{1}{${k}}\cos(${k}x) + C`, wrong: [R`\frac{1}{${k}}\cos(${k}x) + C`, R`-${k}\cos(${k}x) + C`, R`${k}\cos(${k}x) + C`],
-        explain: R`$\frac{d}{dx}\cos(${k}x) = -${k}\sin(${k}x)$, so undo both the minus sign and the factor ${k}: $-\frac{1}{${k}}\cos(${k}x) + C$.`
+        prompt: R`Find $\displaystyle\int ${A}\sin(${k}x)\,dx$`,
+        ans: R`-${Q}\cos(${k}x) + C`, wrong: [R`${Q}\cos(${k}x) + C`, R`-${a * k}\cos(${k}x) + C`, R`${a * k}\cos(${k}x) + C`, R`-${A}\cos(${k}x) + C`],
+        explain: R`$\frac{d}{dx}\cos(${k}x) = -${k}\sin(${k}x)$, so undo both the minus sign and the factor ${k}: $-${Q}\cos(${k}x) + C$.`
       });
     },
     exp() {
-      const k = rnd(2, 6);
+      const k = rnd(2, 6), a = pick([1, 1, 2, 3, 4, 6]), A = a === 1 ? '' : a, s = pick(['', '', '-']);
+      const q = fr(a, k), Q = q === '1' ? '' : q;
       return mc({
-        prompt: R`Find $\displaystyle\int e^{${k}x}\,dx$`,
-        ans: R`\frac{1}{${k}}e^{${k}x} + C`, wrong: [R`${k}e^{${k}x} + C`, R`e^{${k}x} + C`, R`\frac{e^{${k + 1}x}}{${k + 1}} + C`],
-        explain: R`$\frac{d}{dx}e^{${k}x} = ${k}e^{${k}x}$, so divide by ${k} to undo it. The power rule does not apply to $e^{x}$: the exponent is the variable, not a fixed number.`
+        prompt: R`Find $\displaystyle\int ${A}e^{${s}${k}x}\,dx$`,
+        ans: R`${s}${Q}e^{${s}${k}x} + C`, wrong: [R`${s}${a * k}e^{${s}${k}x} + C`, R`${A}e^{${s}${k}x} + C`, R`${s === '-' ? '' : '-'}${Q}e^{${s}${k}x} + C`, R`\frac{${A}e^{${s}${k + 1}x}}{${k + 1}} + C`],
+        explain: R`$\frac{d}{dx}e^{${s}${k}x} = ${s}${k}e^{${s}${k}x}$, so divide by $${s}${k}$ to undo it: $${s}${Q}e^{${s}${k}x} + C$. The power rule does not apply to $e^{x}$: the exponent is the variable, not a fixed number.`
       });
     },
     reciprocal() {
-      const a = rnd(2, 9);
+      const a = rnd(1, 9), b = pick([0, 0, 1, 2, 3, 4, 5]), A = a === 1 ? '1' : a, AL = a === 1 ? '' : a;
+      const tail = b ? ` + ${b === 1 ? '' : b}x` : '', itail = b ? ` + ${b}` : '';
       return mc({
-        prompt: R`Find $\displaystyle\int \frac{${a}}{x}\,dx$`,
-        ans: R`${a}\ln|x| + C`, wrong: [R`-\frac{${a}}{x^2} + C`, R`${a}\ln|x|`, R`\frac{${a}x^0}{0} + C`],
-        explain: R`The power rule fails for $x^{-1}$ (it would divide by zero). Instead, $\int \frac{1}{x}\,dx = \ln|x| + C$, so the answer is $${a}\ln|x| + C$.`
+        prompt: R`Find $\displaystyle\int \left(\frac{${A}}{x}${itail}\right)dx$`.replace(R`\left(\frac{${A}}{x}\right)`, R`\frac{${A}}{x}\,`),
+        ans: R`${AL}\ln|x|${tail} + C`, wrong: [R`-\frac{${A}}{x^2}${tail} + C`, R`${AL}\ln|x|${tail}`, R`\frac{${A}x^0}{0}${tail} + C`, R`${AL}\ln|x| + C`.replace(' + C', b ? ` + ${b} + C` : ' + x + C')],
+        explain: R`The power rule fails for $x^{-1}$ (it would divide by zero). Instead, $\int \frac{1}{x}\,dx = \ln|x| + C$${b ? R`, and $\int ${b}\,dx = ${b === 1 ? '' : b}x$` : ''}. So the answer is $${AL}\ln|x|${tail} + C$.`
       });
     },
     areaLine() {
-      const m = rnd(1, 3), b = rnd(2, 4), A = fr(m * b * b, 2);
+      let m, b; do { m = rnd(1, 4); b = rnd(1, 4); } while (m * b > 9 || m * b < 2); const A = fr(m * b * b, 2);
       return mc({
         prompt: R`Find the shaded area: $\displaystyle\int_0^{${b}} ${m === 1 ? '' : m}x\,dx$`,
         ans: A, wrong: [String(m * b), String(m * b * b), fr(m * b, 2), String(m)],
@@ -380,13 +416,14 @@
       });
     },
     areaParabola() {
-      const a = rnd(0, 1), b = rnd(2, 3), A = fr(b ** 3 - a ** 3, 3);
+      const c = pick([1, 1, 2]), top = c === 1 ? 3 : 2, a = rnd(0, top - 1), b = rnd(a + 1, top), C = c === 1 ? '' : c;
+      const A = fr(c * (b ** 3 - a ** 3), 3);
       return mc({
-        prompt: R`Find the shaded area: $\displaystyle\int_{${a}}^{${b}} x^2\,dx$`,
-        ans: A, wrong: [String(b ** 3 - a ** 3), String(b * b - a * a), fr(b ** 3 + a ** 3, 3), String(2 * b - 2 * a)],
-        extra: () => fr(b ** 3 - a ** 3 + 3 * nz(-3, 3), 3),
-        graph: { f: (x) => x * x, xmin: -1, xmax: 4, shade: [a, b] },
-        explain: R`Antiderivative: $F(x) = \frac{x^3}{3}$. Fundamental Theorem: $F(${b}) - F(${a}) = \frac{${b ** 3}}{3} - \frac{${a ** 3}}{3} = ${A}$.`
+        prompt: R`Find the shaded area: $\displaystyle\int_{${a}}^{${b}} ${C}x^2\,dx$`,
+        ans: A, wrong: [String(c * (b ** 3 - a ** 3)), String(c * (b * b - a * a)), fr(c * (b ** 3 + a ** 3), 3), String(2 * c * (b - a)), fr(c * b ** 3, 3)],
+        extra: () => fr(c * (b ** 3 - a ** 3) + 3 * nz(-3, 3), 3),
+        graph: { f: (x) => c * x * x, xmin: -1, xmax: 4, shade: [a, b] },
+        explain: R`Antiderivative: $F(x) = \frac{${C}x^3}{3}$. Fundamental Theorem: $F(${b}) - F(${a}) = \frac{${c * b ** 3}}{3} - \frac{${c * a ** 3}}{3} = ${A}$.`
       });
     },
     ftc() {
@@ -457,13 +494,34 @@
       notes: [R`limits, all derivative rules, tangents, integrals`] }
   ];
 
-  // Build a level's question list, spreading generators evenly
+  // Build a level's question list, spreading generators evenly.
+  // No question appears twice in one round, and questions from the last few
+  // rounds of the same stop are avoided (remembered in this browser only).
+  const RECENT = 'tangentopia.recent';
+  const keyOf = (q) => q.prompt + '|' + q.review + '|' + JSON.stringify(q.graph || '');
   window.buildRound = function (level) {
+    let hist = {};
+    try { hist = JSON.parse(localStorage.getItem(RECENT)) || {}; } catch (e) { /* no storage */ }
+    const recent = new Set(hist[level.id] || []), seen = new Set();
+    const tryGen = (g, avoidRecent) => {
+      for (let t = 0; t < 30; t++) {
+        const q = g(), k = keyOf(q);
+        if (!seen.has(k) && !(avoidRecent && recent.has(k))) { seen.add(k); return q; }
+      }
+      return null;
+    };
     const out = []; let pool = [];
     while (out.length < level.n) {
       if (!pool.length) pool = shuffle(level.gens.slice());
-      out.push(pool.pop()());
+      const g = pool.pop();
+      let q = tryGen(g, true);
+      if (!q) for (const g2 of shuffle(level.gens.slice())) { q = tryGen(g2, true); if (q) break; }
+      if (!q) q = tryGen(g, false);
+      if (!q) for (const g2 of level.gens) { q = tryGen(g2, false); if (q) break; }
+      out.push(q || g());
     }
+    hist[level.id] = (hist[level.id] || []).concat(out.map(keyOf)).slice(-4 * level.n);
+    try { localStorage.setItem(RECENT, JSON.stringify(hist)); } catch (e) { /* ignore */ }
     return out;
   };
 })();

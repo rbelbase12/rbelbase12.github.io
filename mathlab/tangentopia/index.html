@@ -48,6 +48,7 @@
             <li>A correct answer scores <b>100 points</b>, plus a <b>streak bonus</b> of +25 for each answer in a row (up to +100).</li>
             <li><b>Speed bonus:</b> answer correctly within 15 seconds for +50, or within 30 seconds for +25. There is no penalty for taking your time.</li>
             <li><b>Hints</b> halve that question's points and remove its speed bonus, but never cost a heart.</li>
+            <li>A <b>calculator</b> is there on every question. Using it costs nothing.</li>
             <li><b>Clear a stop</b> with 60% correct and at least one heart left. 70% earns two stars; a perfect run earns three.</li>
             <li><b>Timed mode</b> (optional): 60 seconds per question, 90 for graph questions. The Summit Exam is always timed.</li>
             <li>Clearing a stop unlocks the next. Replay any stop to raise your best score and stars.</li>
@@ -144,11 +145,27 @@
     <article class="card qcard">
       <div class="qtop">
         <p class="qnum" id="qnum"></p>
-        <button class="ghost hintbtn" id="hintBtn" type="button">Hint</button>
+        <div class="qtools">
+          <button class="ghost calcbtn" id="calcBtn" type="button" aria-expanded="false" aria-controls="calc">Calculator</button>
+          <button class="ghost hintbtn" id="hintBtn" type="button">Hint</button>
+        </div>
       </div>
       <div class="prompt" id="prompt"></div>
       <div class="hint" id="hintBox" hidden aria-live="polite"></div>
       <div class="fig qfig" id="qfig" hidden><svg id="qsvg" role="img" aria-label="Graph for this question"></svg></div>
+      <section class="calc" id="calc" hidden aria-label="Calculator">
+        <div class="calchead"><b>Calculator</b><span class="small">angles in radians</span><button class="linkbtn" id="calcClose" type="button">Close</button></div>
+        <input class="calcin" id="calcIn" type="text" inputmode="none" autocomplete="off" spellcheck="false" aria-label="Expression" placeholder="Type or tap, then =">
+        <output class="calcout" id="calcOut" aria-live="polite">&nbsp;</output>
+        <div class="calckeys" id="calcKeys">
+          <button type="button" data-in="sin(">sin</button><button type="button" data-in="cos(">cos</button><button type="button" data-in="tan(">tan</button><button type="button" data-in="ln(">ln</button><button type="button" data-in="√(">√</button>
+          <button type="button" data-in="(">(</button><button type="button" data-in=")">)</button><button type="button" data-in="^">x<sup>y</sup></button><button type="button" data-in="π">π</button><button type="button" data-in="e">e</button>
+          <button type="button" data-in="7">7</button><button type="button" data-in="8">8</button><button type="button" data-in="9">9</button><button type="button" class="op" data-in="÷">÷</button><button type="button" class="fn" data-act="back" aria-label="Delete">⌫</button>
+          <button type="button" data-in="4">4</button><button type="button" data-in="5">5</button><button type="button" data-in="6">6</button><button type="button" class="op" data-in="×">×</button><button type="button" class="fn" data-act="clear">AC</button>
+          <button type="button" data-in="1">1</button><button type="button" data-in="2">2</button><button type="button" data-in="3">3</button><button type="button" class="op" data-in="−">−</button><button type="button" class="fn" data-in="Ans">Ans</button>
+          <button type="button" data-in="0">0</button><button type="button" data-in=".">.</button><button type="button" data-in="^2">x²</button><button type="button" class="op" data-in="+">+</button><button type="button" class="eq" data-act="eq">=</button>
+        </div>
+      </section>
       <div class="choices" id="choices"></div>
       <div class="slopectl" id="slopectl" hidden>
         <label for="slope">Slope of the red line</label>

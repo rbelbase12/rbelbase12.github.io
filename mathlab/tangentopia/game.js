@@ -478,7 +478,7 @@
   $('quit').onclick = () => { stopTimer(); st = null; goMap(); };
 
   document.addEventListener('keydown', (e) => {
-    if ($('play').hidden || !st || e.target.tagName === 'INPUT') return;
+    if ($('play').hidden || !st || e.target.tagName === 'INPUT' || e.target.closest('#calc')) return;
     const q = st.qs[st.i];
     if (!st.answered && q.kind === 'mc' && /^[1-4]$/.test(e.key)) answer(+e.key - 1);
     else if (!st.answered && (e.key === 'h' || e.key === 'H') && q.hint) $('hintBtn').click();
@@ -625,3 +625,145 @@
   updateTotals(); renderTeacher(); loadPlayCount();
   if (prog.started) { show('map'); renderCard(); } else { renderCard(); openWelcome(); }
 }
+
+/* Tangentopia calculator: a small scientific calculator on every question.
+   It parses the expression itself (no eval). Angles are in radians. */
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const CFG = window.TANGENTOPIA_CONFIG || {};
+  const btn = $('calcBtn'), box = $('calc'), inp = $('calcIn'), out = $('calcOut');
+  if (!btn || !box) return;
+  if (CFG.calculator === false) { btn.hidden = true; return; }
+  const KEY = 'tangentopia.calc';
+  let ans = 0;
+
+  const FN = { sin: Math.sin, cos: Math.cos, tan: Math.tan, asin: Math.asin, acos: Math.acos, atan: Math.atan,
+    sec: (x) => 1 / Math.cos(x), csc: (x) => 1 / Math.sin(x), cot: (x) => 1 / Math.tan(x),
+    ln: Math.log, log: Math.log10, sqrt: Math.sqrt, abs: Math.abs, exp: Math.exp };
+  function tokenize(s) {
+    s = s.replace(/[×·*]/g, '*').replace(/[÷/]/g, '/').replace(/[−–]/g, '-').replace(/√/g, 'sqrt').replace(/π/g, 'pi').replace(/\*\*/g, '^');
+    const t = []; let i = 0;
+    while (i < s.length) {
+      const c = s[i];
+      if (/\s/.test(c)) { i++; continue; }
+      const num = /^(\d+\.?\d*|\.\d+)/.exec(s.slice(i));
+      if (num) { t.push({ n: parseFloat(num[0]) }); i += num[0].length; continue; }
+      const id = /^[a-z]+/i.exec(s.slice(i));
+      if (id) {
+        let w = id[0].toLowerCase(); i += w.length;
+        // split runs like "pie" or "2pix" into known names
+        while (w) {
+          const m = /^(asin|acos|atan|sqrt|sin|cos|tan|sec|csc|cot|abs|exp|log|ln|ans|pi|e)/.exec(w);
+          if (!m) throw new Error('name');
+          t.push({ id: m[0] }); w = w.slice(m[0].length);
+        }
+        continue;
+      }
+      if ('+-*/^()!'.includes(c)) { t.push({ op: c }); i++; continue; }
+      throw new Error('char');
+    }
+    return t;
+  }
+  function evaluate(s) {
+    const t = tokenize(s); let p = 0;
+    const peek = () => t[p], isOp = (o) => t[p] && t[p].op === o;
+    const startsValue = (k) => k && (k.n !== undefined || k.id || k.op === '(');
+    function expr() {
+      let v = term();
+      while (isOp('+') || isOp('-')) { const o = t[p++].op; const r = term(); v = o === '+' ? v + r : v - r; }
+      return v;
+    }
+    function term() {
+      let v = unary();
+      for (;;) {
+        if (isOp('*')) { p++; v *= unary(); }
+        else if (isOp('/')) { p++; v /= unary(); }
+        else if (startsValue(peek())) v *= unary(); // implicit: 2pi, 3(4), 2sin(1)
+        else return v;
+      }
+    }
+    function unary() {
+      if (isOp('-')) { p++; return -unary(); }
+      if (isOp('+')) { p++; return unary(); }
+      return power();
+    }
+    function power() {
+      let v = postfix();
+      if (isOp('^')) { p++; v = Math.pow(v, unary()); }
+      return v;
+    }
+    function postfix() {
+      let v = primary();
+      while (isOp('!')) { p++; if (v < 0 || v > 170 || v % 1) throw new Error('fact'); let f = 1; for (let k = 2; k <= v; k++) f *= k; v = f; }
+      return v;
+    }
+    function primary() {
+      const k = t[p++];
+      if (!k) throw new Error('end');
+      if (k.n !== undefined) return k.n;
+      if (k.op === '(') { const v = expr(); if (isOp(')')) p++; return v; } // a missing ")" is forgiven
+      if (k.id === 'pi') return Math.PI;
+      if (k.id === 'e') return Math.E;
+      if (k.id === 'ans') return ans;
+      if (FN[k.id]) {
+        // sin^2(x) means (sin x)^2
+        if (isOp('^')) { p++; const n = unary(); return Math.pow(FN[k.id](power()), n); }
+        return FN[k.id](power());
+      }
+      throw new Error('token');
+    }
+    const v = expr();
+    if (p < t.length) throw new Error('extra');
+    return v;
+  }
+  function fmt(v) {
+    if (!isFinite(v)) return isNaN(v) ? 'undefined' : (v > 0 ? '∞' : '−∞');
+    if (Math.abs(v) < 1e-12) return '0';
+    const a = Math.abs(v);
+    if (a >= 1e12 || a < 1e-6) return v.toExponential(6).replace(/\.?0+e/, 'e');
+    return String(Number(v.toPrecision(10))).replace('-', '−');
+  }
+  function run() {
+    const s = inp.value.trim(); if (!s) return;
+    try { const v = evaluate(s); ans = v; out.textContent = '= ' + fmt(v); out.classList.remove('err'); }
+    catch (e) { out.textContent = 'Check the expression'; out.classList.add('err'); }
+  }
+  function insert(txt) {
+    const a = inp.selectionStart ?? inp.value.length, b = inp.selectionEnd ?? inp.value.length;
+    // after "=", typing an operator continues from the answer
+    if (out.textContent.startsWith('=') && document.activeElement !== inp && a === inp.value.length && /^[+×÷−^]/.test(txt) && inp.dataset.done === '1') { inp.value = 'Ans'; }
+    else if (inp.dataset.done === '1' && /^[0-9.(πe√slct]/.test(txt)) { inp.value = ''; }
+    inp.dataset.done = '';
+    const v = inp.value, s0 = Math.min(a, v.length), s1 = Math.min(b, v.length);
+    inp.value = v.slice(0, s0) + txt + v.slice(s1);
+    const c = s0 + txt.length; try { inp.setSelectionRange(c, c); } catch (e) { /* ignore */ }
+  }
+  function setOpen(open) {
+    box.hidden = !open; btn.setAttribute('aria-expanded', String(open));
+    btn.classList.toggle('on', open);
+    try { localStorage.setItem(KEY, open ? '1' : ''); } catch (e) { /* ignore */ }
+  }
+  btn.addEventListener('click', () => { setOpen(box.hidden); if (!box.hidden && matchMedia('(pointer: fine)').matches) inp.focus(); });
+  $('calcClose').addEventListener('click', () => setOpen(false));
+  $('calcKeys').addEventListener('click', (e) => {
+    const k = e.target.closest('button'); if (!k) return;
+    const act = k.dataset.act;
+    if (act === 'eq') { run(); inp.dataset.done = '1'; inp.setSelectionRange(inp.value.length, inp.value.length); return; }
+    if (act === 'clear') { inp.value = ''; out.innerHTML = '&nbsp;'; out.classList.remove('err'); inp.dataset.done = ''; return; }
+    if (act === 'back') {
+      const a = inp.selectionStart ?? inp.value.length, b = inp.selectionEnd ?? inp.value.length;
+      if (a !== b) inp.value = inp.value.slice(0, a) + inp.value.slice(b);
+      else if (a > 0) { inp.value = inp.value.slice(0, a - 1) + inp.value.slice(a); try { inp.setSelectionRange(a - 1, a - 1); } catch (er) { /* ignore */ } }
+      inp.dataset.done = ''; return;
+    }
+    insert(k.dataset.in);
+  });
+  inp.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); run(); inp.dataset.done = ''; }
+    else if (e.key === 'Escape') setOpen(false);
+  });
+  inp.addEventListener('input', () => { inp.dataset.done = ''; });
+  let saved = ''; try { saved = localStorage.getItem(KEY) || ''; } catch (e) { /* ignore */ }
+  setOpen(saved === '1');
+  window.TangentopiaCalc = { evaluate, fmt };
+})();
