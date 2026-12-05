@@ -10,6 +10,6 @@
       The starting PIN is  tangent2026  - change it: open the game with #teacher at the end of
       the address, sign in, and use "Make a new PIN". Paste the line it gives you below. */
 window.TANGENTOPIA_CONFIG = {
-  goatcounter: '',
+  goatcounter: 'rbelbase12',
   teacherPinHash: '4027ec2f94601dd08099b6f02a2502c883f8e09523d27ddf6180d48bb9d342be'
 };
