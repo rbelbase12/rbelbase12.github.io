@@ -730,10 +730,10 @@ function refA(){
   try{
    const X=exactArea(AS.o,AS.i,AA,AB,{a:S.a,b:S.b,n:S.n});
    if(Math.abs(X.val-I)>1e-6*Math.max(1,Math.abs(I)))throw Error('check failed');
-   $('ast').innerHTML=`<div><strong>A = ${esc(exStr(X.A))}</strong><span>exact answer ≈ ${f(X.val,4)}</span></div>`;
+   $('ast').innerHTML=`<div><strong>A = ${esc(exStr(X.A))}</strong><span>exact answer</span></div>`;
    $('aw').innerHTML=setup+`<li>Expand the square, using cos²u = ½(1 + cos 2u), sin²u = ½(1 − cos 2u) and the product-to-sum rules:<br>${AS.i.trim()?'[f(θ)]² − [g(θ)]²':'[f(θ)]²'} = ${esc(tpStr(X.I))}</li><li>Integrate term by term${[...X.I.values()].some(t=>t.k&&!t.m.z())?' (integration by parts for θ·sin and θ·cos terms)':''}:<br>F(θ) = ${esc(tpStr(X.Fi))}</li><li>Evaluate: F(${esc(fpi(AB))}) = ${esc(exStr(X.Fb))} and F(${esc(fpi(AA))}) = ${esc(exStr(X.Fa))}</li><li>A = ½ [F(${esc(fpi(AB))}) − F(${esc(fpi(AA))})] = <b>${esc(exStr(X.A))}</b> ≈ ${f(X.val,4)}</li>`+(X.val<0?'<li style="list-style:none;color:var(--c2);font-family:IBM Plex Sans,sans-serif">The result is negative, so g(θ) is larger than f(θ) here. Swap f and g.</li>':'');
   }catch(e){
-   $('ast').innerHTML=`<div><strong>A ≈ ${f(I,4)}</strong><span>no exact form here</span></div>`;
+   $('ast').innerHTML=`<div><strong>A ≈ ${f(I,4)}</strong><span>approximate value: this curve has no exact form here</span></div>`;
    $('aw').innerHTML=setup+`<li style="list-style:none;font-family:IBM Plex Sans,sans-serif;color:var(--mut)">An exact answer isn't available because ${esc(e.message==='check failed'?'the exact and numerical values disagree':e.message)}. Exact answers work for sums and products of θ, sin(kθ) and cos(kθ) with whole-number powers, and limits that are multiples of π/12 or π/4.</li><li>Numerical value (Simpson’s rule): A ≈ <b>${f(I,4)}</b></li>`;
   }
  }
