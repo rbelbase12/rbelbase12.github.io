@@ -19,7 +19,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-html{scroll-padding-top:16px}
+html{scroll-padding-top:76px;scroll-behavior:smooth}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
 .band{padding-block:clamp(24px,3.4vw,48px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
 .in{max-width:1240px;margin:0 auto}
@@ -126,6 +126,11 @@ ul.how{margin:0;padding-left:1.2em}ul.how li{margin-bottom:6px}
 @media(max-width:900px){.bar{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.duo{grid-template-columns:minmax(0,1fr)}#f2{height:260px}#f3{height:auto;aspect-ratio:1/1}}
 footer{font-size:13px;color:var(--mut)}
+.stepnav{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:8px max(4vw,16px)}
+.stepnav .in{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.stepnav a{flex:none;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:500;font-size:15px;white-space:nowrap;min-height:40px;display:inline-flex;align-items:center}
+.stepnav a:hover{border-color:var(--c1)}
+.stepnav a.on{background:var(--c1);border-color:var(--c1);color:var(--bg)}
 .hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:center}
 .herofig{position:relative;height:clamp(210px,24vw,290px)}
 .herofig canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -149,8 +154,8 @@ footer{font-size:13px;color:var(--mut)}
 <h1>Polar Coordinates Lab</h1>
 <p>Change coordinates between xy and polar, plot r against θ, carry each part of the graph onto the xy-plane, then find areas in polar form.</p>
 <p class="by">Created by Rajib Belbase</p>
-<nav><a href="#step1">Step 1: Convert points</a><a href="#step2">Steps 2–3: Plot and transform</a><a href="#step4">Step 4: Area</a></nav>
 </div><div class="herofig"><canvas id="hero" aria-hidden="true"></canvas><button type="button" id="hpause" class="hpause" aria-pressed="false">Pause animation</button></div></div></header>
+<nav class="stepnav" aria-label="Lesson steps"><div class="in"><a href="#step1" data-s="step1">Step 1: Convert points</a><a href="#step2" data-s="step2">Steps 2–3: Plot and transform</a><a href="#step4" data-s="step4">Step 4: Area</a><a href="#curves" data-s="curves">Curves to try</a></div></nav>
 
 <!-- ================= STEP 1 ================= -->
 <section class="band" id="step1"><div class="in">
@@ -305,7 +310,7 @@ footer{font-size:13px;color:var(--mut)}
 </div>
 </div></section>
 
-<section class="band alt"><div class="in">
+<section class="band alt" id="curves"><div class="in">
 <h2>Classic polar curves to try</h2>
 <p class="lead">Each one is a preset in Steps 2 and 3. For more examples and exercises, see Chapter 10 of Stewart, Clegg and Watson, <i>Calculus</i>, 9th edition.</p>
 <div class="scroll"><table class="fam"><thead><tr><th>Curve</th><th>Polar form</th><th>In x and y</th><th>What to notice</th></tr></thead><tbody>
@@ -841,6 +846,12 @@ tools(A,'step1-point',false);tools(G2,'r-against-theta',true);tools(G3,'xy-plane
  hb.addEventListener('click',()=>{paused=!paused;hb.textContent=paused?'Play animation':'Pause animation';hb.setAttribute('aria-pressed',paused);if(paused){stopH();frame(1,1)}else startH()});
 }
 
+/* ---------- sticky step tabs: highlight the step in view ---------- */
+{
+ const links=[...document.querySelectorAll('.stepnav a')],secs=links.map(a=>$(a.dataset.s));
+ const mark=()=>{const y=innerHeight*.35;let cur=null;for(const sc of secs){if(sc.getBoundingClientRect().top<=y)cur=sc.id}links.forEach(a=>{const on=a.dataset.s===cur;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')})};
+ let mq=0;addEventListener('scroll',()=>{if(!mq)mq=requestAnimationFrame(()=>{mq=0;mark()})},{passive:true});mark();
+}
 /* ---------- math keyboard ---------- */
 {
  const KB=$('mkb');let tgt=null;
