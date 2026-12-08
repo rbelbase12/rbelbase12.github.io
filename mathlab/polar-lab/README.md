@@ -1,6 +1,6 @@
 # Polar Coordinates Lab
 
-A four-step interactive lesson on polar coordinates, in one `index.html` (plain HTML, CSS and JavaScript on canvas; no libraries, no build step, no API keys).
+A four-step interactive lesson on polar coordinates:
 
 1. **Convert points.** The relation x = r cos θ, y = r sin θ, r = √(x² + y²), tan θ = y/x, with the quadrant rule for θ. Drag a point or type into either form and see the worked steps. Practice questions accept any equivalent answer (including negative r).
 2. **Plot r against θ.** Type r = f(θ) (or choose a preset, with sliders a, b, n), see a table of values and the rectangular r–θ graph. The graph is split into parts at the zeros and peaks of r.
