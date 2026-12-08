@@ -12,16 +12,4 @@ A math keyboard (θ, π, √, sin, cos, …) opens under any function input.
 
 Created by Rajib Belbase. Reference: James Stewart, Daniel Clegg and Saleem Watson, *Calculus*, 9th edition (Cengage), Chapter 10.
 
-## Add it to the Mathlab tab
 
-Put the `polar-lab` folder next to your other labs, then link it from your Mathlab page, for example:
-
-```html
-<a href="polar-lab/">Polar Coordinates Lab</a>
-```
-
-## Put it on GitHub Pages
-
-1. Add `index.html` to a repository (or a folder such as `polar-lab/` in your existing site repo).
-2. Settings → Pages → Source: "Deploy from a branch", pick `main` and `/ (root)`.
-3. The lab appears at `https://<your-username>.github.io/<repo>/` (or `/polar-lab/`).
