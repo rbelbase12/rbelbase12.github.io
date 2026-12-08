@@ -54,7 +54,19 @@ input:focus-visible,button:focus-visible{outline:3px solid color-mix(in srgb,var
 .sl{display:grid;grid-template-columns:1.6em minmax(0,1fr) 3.4em;align-items:center;gap:8px;font:15px "IBM Plex Mono",monospace;min-height:44px}
 .sl label{margin:0;font-weight:500}
 .sl output{text-align:right}
-input[type=range]{width:100%;accent-color:var(--c1);height:28px}
+input[type=range]{width:100%;-webkit-appearance:none;appearance:none;background:transparent;height:34px;cursor:pointer;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:var(--c1);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--c1)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--c1);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--c1)}
+input[type=range]:focus-visible{outline:3px solid color-mix(in srgb,var(--c1) 55%,transparent);outline-offset:2px}
+.kb{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-top:10px;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.kb[hidden]{display:none}
+.kb button{min-height:42px;padding:0 2px;border-radius:8px;font:500 16px "IBM Plex Mono",monospace}
+.kb button.fn{font-size:14px}
+.kb .w2{grid-column:span 2}.kb .w3{grid-column:span 3}
+.kb .done{background:var(--c1);color:var(--bg);border-color:var(--c1);font-family:"IBM Plex Sans",sans-serif;font-weight:600}
+.kbt{font-size:13px;min-height:32px;padding:2px 10px;margin-top:6px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 button{font:500 15px "IBM Plex Sans",sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
 button:hover{border-color:var(--c1)}
@@ -205,13 +217,13 @@ footer{font-size:13px;color:var(--mut)}
   <div class="fig dfig" id="f2"><canvas></canvas><canvas></canvas></div>
  </div>
  <div class="card">
-  <div class="legend"><b style="color:var(--ink)">xy-plane with a polar grid</b><span>grey dotted = parts still to come</span></div>
+  <div class="legend"><b style="color:var(--ink)">xy-plane with a polar grid</b><span>drawn up to the current θ</span></div>
   <div class="fig dfig" id="f3"><canvas></canvas><canvas></canvas></div>
  </div>
 </div>
 <div class="card" style="margin-top:14px">
  <div class="trace"><button class="play" id="play" type="button" aria-label="Play tracer">▶</button>
-  <div><label for="th" class="sr">θ tracer</label><input type="range" id="th" min="0" max="1000" value="0"></div></div>
+  <div><label for="th" class="sr">θ tracer</label><input type="range" id="th" min="0" max="2000" value="0" step="1"></div></div>
  <div class="read" id="read" aria-live="polite"></div>
 </div>
 <div class="two" style="margin-top:22px">
@@ -239,8 +251,8 @@ footer{font-size:13px;color:var(--mut)}
  <div class="stackv" id="step3">
   <div class="box">
    <h3>Step 3: carry each part onto the xy-plane</h3>
-   <p class="hint" style="margin:0 0 10px">For each part ask: which way does θ point, is r growing or shrinking, and is r positive or negative?</p>
-   <div class="row" style="margin-bottom:10px"><button type="button" id="prev">◀ Previous</button><button type="button" id="next" class="go">Next part ▶</button><button type="button" id="tpart">Trace this part</button><button type="button" id="all">Show all</button></div>
+   <p class="hint" style="margin:0 0 10px">Drag the θ slider under the graphs (or press ▶ or Next part) and the curve is drawn as θ turns. For each part ask: which way does θ point, is r growing or shrinking, and is r positive or negative?</p>
+   <div class="row" style="margin-bottom:10px"><button type="button" id="prev">◀ Previous</button><button type="button" id="next" class="go">Next part ▶</button><button type="button" id="tpart">Trace this part</button><button type="button" id="all">Show all</button><button type="button" id="rst">Start over</button></div>
    <div class="pex" id="pex" aria-live="polite"></div>
   </div>
   <div class="pt"><table><thead><tr><th>Part</th><th>θ goes</th><th>r goes</th><th>Lands in</th></tr></thead><tbody id="ptb"></tbody></table></div>
@@ -275,6 +287,7 @@ footer{font-size:13px;color:var(--mut)}
    <div class="form"><label for="ao">f(θ) =</label><input type="text" id="ao"><label for="ai">g(θ) =</label><input type="text" id="ai" placeholder="blank = pole"></div>
    <div class="form"><label for="aa">α =</label><input type="text" id="aa"><label for="ab">β =</label><input type="text" id="ab"></div>
    <div class="err" id="ae" role="status"></div>
+   <p class="hint" style="margin:0 0 6px">Type your own f(θ) and g(θ) with the math keyboard. You get the full calculation and an exact answer for sums and products of θ, sin kθ and cos kθ.</p>
    <ol class="w" id="aw"></ol>
   </div>
  </div>
@@ -309,6 +322,7 @@ footer{font-size:13px;color:var(--mut)}
 <p style="margin:0">Reference: James Stewart, Daniel Clegg and Saleem Watson, <i>Calculus</i>, 9th edition, Cengage (the standard edition, not Early Transcendentals). Chapter 10, Parametric Equations and Polar Coordinates.</p>
 </div></footer>
 
+<div class="kb" id="mkb" hidden role="group" aria-label="Math keyboard"></div>
 <div aria-hidden="true" style="position:absolute;visibility:hidden"><span id="k1" style="color:var(--c1)"></span><span id="k2" style="color:var(--c2)"></span><span id="k3" style="color:var(--c3)"></span><span id="k4" style="color:var(--c4)"></span><span id="k5" style="color:var(--c5)"></span><span id="k6" style="color:var(--c6)"></span><span id="kg" style="color:var(--grid)"></span><span id="ka" style="color:var(--axis)"></span><span id="km" style="color:var(--mut)"></span><span id="ki" style="color:var(--ink)"></span><span id="kb" style="color:var(--bg)"></span></div>
 
 <script>
@@ -469,8 +483,8 @@ const PRE=[
  {nm:'Line',e:'a*sec(θ)',t0:'-π/3',t1:'π/3',a:2,b:1,n:1,fact:'A vertical line: x = r cos θ = a for every θ.',cart:a=>`x = ${f(a)}`},
  {nm:'Butterfly',e:'exp(sin θ) - 2cos(4θ) + sin((2θ-π)/24)^5',t0:'0',t1:'4π',a:1,b:1,n:1,fact:'Temple Fay’s butterfly curve. Extend θ to 24π for the full pattern.',cart:()=>null}
 ];
-const S={e:'a*cos(n*θ)',t0:'0',t1:'2π',a:3,b:1,n:2,ts:8,th:0,cur:0,all:false};
-try{const o=JSON.parse(localStorage.getItem('polarlesson.v1')||'{}');for(const k of Object.keys(S))if(k in o)S[k]=o[k]}catch(_){}
+const S={e:'a*cos(n*θ)',t0:'0',t1:'2π',a:3,b:1,n:2,ts:8,th:0};
+try{const o=JSON.parse(localStorage.getItem('polarlesson.v1')||'{}');for(const k of Object.keys(S))if(k in o&&k!=='th')S[k]=o[k]}catch(_){}
 const save=()=>{try{localStorage.setItem('polarlesson.v1',JSON.stringify(S))}catch(_){}};
 let F=null,T0=0,T1=TAU,D=null,E=1,STEP=1,LIM=4,PARTS=[];
 const env=t=>({t,a:S.a,b:S.b,n:S.n});
@@ -508,10 +522,11 @@ function makeParts(){
  if(out.length-1>24){out=[];for(let i=0;i<=12;i++)out.push(T0+(T1-T0)*i/12)}
  PARTS=[];
  for(let i=1;i<out.length;i++){const a=out[i-1],b=out[i],m=(a+b)/2,rm=rAt(m);if(!isFinite(rm))continue;PARTS.push({a,b,rs:rAt(a),re:rAt(b),rm,neg:rm<0})}
- if(S.cur>=PARTS.length)S.cur=Math.max(0,PARTS.length-1);
 }
 const idx=t=>Math.max(0,Math.min(D.N,Math.round((t-T0)/(T1-T0)*D.N)));
-function partPath(p,mp){const pa=new Path2D();let on=false,last=null,prev=null;for(let i=idx(p.a);i<=idx(p.b);i++){if(!ok(i)){on=false;continue}const q=mp(i);on?pa.lineTo(q[0],q[1]):pa.moveTo(q[0],q[1]);on=true;if(last&&Math.hypot(q[0]-last[0],q[1]-last[1])>2)prev=last;if(!last||Math.hypot(q[0]-last[0],q[1]-last[1])>2)last=q}return{pa,last,prev}}
+const thNow=()=>T0+S.th*(T1-T0);
+function curPart(){if(S.th<=0)return -1;const t=thNow();let j=-1;PARTS.forEach((p,i)=>{if(p.a<t-1e-12)j=i});return j}
+function partPath(p,mp,iMax=1e9){const pa=new Path2D();let on=false,last=null,prev=null;const ie=Math.min(idx(p.b),iMax);for(let i=idx(p.a);i<=ie;i++){if(!ok(i)){on=false;continue}const q=mp(i);on?pa.lineTo(q[0],q[1]):pa.moveTo(q[0],q[1]);on=true;if(last&&Math.hypot(q[0]-last[0],q[1]-last[1])>2)prev=last;if(!last||Math.hypot(q[0]-last[0],q[1]-last[1])>2)last=q}return{pa,last,prev}}
 function tableT(){let st=PI/S.ts;while((T1-T0)/st>48)st*=2;const out=[];for(let t=Math.ceil(T0/st-1e-9)*st;t<=T1+1e-9;t+=st)out.push(t);return out}
 /* step 2 graph: r against θ */
 const G2=setup('f2'),G3=setup('f3');let SG=null;
@@ -530,10 +545,11 @@ function draw2(){
  for(let t=Math.ceil(tA/tst-1e-9)*tst;t<=tB+1e-9;t+=tst){const x=X(t);if(P.grid)seg(c,x,Tm,x,P.H-B,C.grid);label(c,fpi(t),x,P.H-B+14)}
  label(c,'r',L-32,Tm,'center','middle',C.ink,'600 14px "IBM Plex Sans",sans-serif');label(c,'θ',P.W-Rm-2,P.H-B-10,'right','middle',C.ink,'600 14px "IBM Plex Sans",sans-serif');
  c.save();c.beginPath();c.rect(L,Tm-3,P.W-L-Rm,P.H-Tm-B+6);c.clip();
- const cp=PARTS[S.cur];
- if(cp&&!S.all){c.fillStyle=PC[S.cur%6];c.globalAlpha=.1;c.fillRect(X(cp.a),Tm,X(cp.b)-X(cp.a),P.H-Tm-B);c.globalAlpha=1}
+ const cj=curPart(),cp=PARTS[cj],iN=S.th>0?idx(thNow()):-1;
+ if(cp&&S.th<1){c.fillStyle=PC[cj%6];c.globalAlpha=.1;c.fillRect(X(cp.a),Tm,X(cp.b)-X(cp.a),P.H-Tm-B);c.globalAlpha=1}
  c.lineCap='round';c.lineJoin='round';
- PARTS.forEach((p,j)=>{const{pa}=partPath(p,i=>[X(D.th[i]),Y(D.r[i])]);c.lineWidth=j===S.cur&&!S.all?3.4:2.4;c.setLineDash(p.neg?[7,5]:[]);c.strokeStyle=PC[j%6];c.stroke(pa);c.setLineDash([])});
+ PARTS.forEach(p=>{const{pa}=partPath(p,i=>[X(D.th[i]),Y(D.r[i])]);c.lineWidth=1.6;c.setLineDash(p.neg?[7,5]:[]);c.strokeStyle=C.axis;c.globalAlpha=.55;c.stroke(pa);c.globalAlpha=1;c.setLineDash([])});
+ PARTS.forEach((p,j)=>{if(iN<idx(p.a))return;const{pa}=partPath(p,i=>[X(D.th[i]),Y(D.r[i])],iN);c.lineWidth=j===cj&&S.th<1?3.4:2.6;c.setLineDash(p.neg?[7,5]:[]);c.strokeStyle=PC[j%6];c.stroke(pa);c.setLineDash([])});
  for(const t of tableT()){const v=F(env(t));if(isFinite(v)&&v>=rl&&v<=rh)dot(c,X(t),Y(v),C.ink,3.6)}
  c.restore();
 }
@@ -556,10 +572,9 @@ function draw3(){
  const{cx,cy,k}=geo(P);pgrid(c,P,cx,cy,k,E,STEP);
  const mp=i=>[cx+D.x[i]*k,cy-D.y[i]*k];
  c.lineCap='round';c.lineJoin='round';
- PARTS.forEach((p,j)=>{if(S.all||j<=S.cur)return;const{pa}=partPath(p,mp);c.lineWidth=1.5;c.setLineDash([2,5]);c.strokeStyle=C.axis;c.stroke(pa);c.setLineDash([])});
- PARTS.forEach((p,j)=>{if(!S.all&&j>S.cur)return;const cur=j===S.cur&&!S.all,{pa,last,prev}=partPath(p,mp);c.lineWidth=cur?3.8:2.4;c.setLineDash(p.neg?[8,5]:[]);c.strokeStyle=PC[j%6];c.globalAlpha=S.all||cur?1:.7;c.stroke(pa);c.setLineDash([]);c.globalAlpha=1;if(cur&&last&&prev)arrow(c,last[0],last[1],Math.atan2(last[1]-prev[1],last[0]-prev[0]),PC[j%6])});
- const lastT=S.all?T1:(PARTS[S.cur]?PARTS[S.cur].b:T1);
- for(const t of tableT()){if(t>lastT+1e-9)continue;const v=F(env(t));if(isFinite(v)&&Math.abs(v)<=LIM)dot(c,cx+v*Math.cos(t)*k,cy-v*Math.sin(t)*k,C.ink,3.4)}
+ const cj=curPart(),iN=S.th>0?idx(thNow()):-1,tN=thNow();
+ PARTS.forEach((p,j)=>{if(iN<idx(p.a))return;const cur=j===cj&&S.th<1,{pa}=partPath(p,mp,iN);c.lineWidth=cur?3.8:2.6;c.setLineDash(p.neg?[8,5]:[]);c.strokeStyle=PC[j%6];c.stroke(pa);c.setLineDash([])});
+ if(S.th>0)for(const t of tableT()){if(t>tN+1e-9)continue;const v=F(env(t));if(isFinite(v)&&Math.abs(v)<=LIM)dot(c,cx+v*Math.cos(t)*k,cy-v*Math.sin(t)*k,C.ink,3.4)}
 }
 /* tracer on both graphs */
 function drawTrace(){
@@ -573,29 +588,92 @@ function drawTrace(){
   if(good){seg(c,cx,cy,cx+x*k,cy-y*k,col,2.2);dot(c,cx+x*k,cy-y*k,col)}}
  $('read').innerHTML=`<span><b>θ =</b> ${fpi(t)} (${deg(t)})</span><span><b>r =</b> ${f(r)}</span><span><b>x = r cos θ =</b> ${f(x)}</span><span><b>y = r sin θ =</b> ${f(y)}</span>`+(r<0?'<span style="color:var(--c2);flex-basis:100%;font-family:IBM Plex Sans,sans-serif">r is negative, so the point is drawn on the opposite ray, θ + π.</span>':'');
 }
-/* text: table, part explanation, part list */
+/* text: part explanation follows the θ slider */
+let lastPT='';
+function partText(){
+ const n=PARTS.length,j=curPart(),p=PARTS[j],t=thNow(),key=j+'|'+(S.th>=1)+'|'+n+'|'+(S.th>0);
+ $('prev').disabled=S.th<=0;$('next').disabled=S.th>=1||!n;
+ if(key===lastPT)return;lastPT=key;
+ document.querySelectorAll('#ptb tr').forEach((r,i)=>r.classList.toggle('cur',i===j&&S.th<1&&S.th>0));
+ if(!n){$('pex').innerHTML='<p>No points to draw for this θ range.</p>';return}
+ if(S.th<=0){const r0=rAt(T0);$('pex').innerHTML=`<p><b>Nothing drawn yet.</b> At θ = ${fpi(T0)}, r = ${f(r0,2)}, so the curve starts at the point (x, y) = (${f(r0*Math.cos(T0),2)}, ${f(r0*Math.sin(T0),2)}).</p><p>Move the θ slider and watch Part 1 appear, or press Next part.</p>`;return}
+ if(S.th>=1){$('pex').innerHTML=`<p><b>All ${n} parts drawn.</b> Together they make the full curve for θ from ${fpi(T0)} to ${fpi(T1)}. Dashed parts are where r &lt; 0.</p><p>Press Start over to draw it again.</p>`;return}
+ const m=(p.a+p.b)/2,dq=quad(Math.cos(m),Math.sin(m)),lq=quad(p.rm*Math.cos(m),p.rm*Math.sin(m));
+ const grow=Math.abs(p.re)>Math.abs(p.rs)+1e-6?'moves away from the pole':Math.abs(p.re)<Math.abs(p.rs)-1e-6?'moves in toward the pole':'stays the same distance from the pole';
+ const z=[p.a,p.b].filter(u=>Math.abs(rAt(u))<1e-6).map(fpi);
+ $('pex').innerHTML=`<p><b style="color:${PC[j%6]}">Part ${j+1} of ${n}.</b> θ turns from ${fpi(p.a)} to ${fpi(p.b)} and r goes from ${f(p.rs,2)} to ${f(p.re,2)}.</p>`+
+  `<p>As θ turns, the point ${grow}${z.length?`, touching the pole at θ = ${z.join(' and ')}`:''}.</p>`+
+  (p.neg?`<p style="color:var(--c2)">r is negative here, so every point is drawn on the opposite ray (θ + π). θ points into ${dq}, but this part lands in ${lq}. It is drawn dashed.</p>`:`<p>r is positive, so the points sit on the rays at angle θ itself, in ${lq}.</p>`);
+}
+/* text: table, part list */
 function texts(){
  const ts=tableT();
  $('tv').innerHTML=`<tr><th>θ</th>${ts.map(t=>`<th>${fpi(t)}</th>`).join('')}</tr><tr><th>r</th>${ts.map(t=>`<td>${f(F(env(t)),2)}</td>`).join('')}</tr>`;
  document.querySelectorAll('#tstep button').forEach(b=>b.classList.toggle('on',+b.dataset.d===S.ts));
  const n=PARTS.length;
- $('ptb').innerHTML=PARTS.map((p,j)=>{const m=(p.a+p.b)/2;return`<tr data-j="${j}" class="${j===S.cur&&!S.all?'cur':''}"><td><span class="sw" style="background:${PC[j%6]}"></span>${j+1}</td><td>${fpi(p.a)} → ${fpi(p.b)}</td><td>${f(p.rs,2)} → ${f(p.re,2)}</td><td>${quad(p.rm*Math.cos(m),p.rm*Math.sin(m)).replace('Quadrant','Q')}</td></tr>`}).join('');
- const p=PARTS[S.cur];
- if(!p){$('pex').innerHTML='<p>No points to draw for this θ range.</p>'}
- else if(S.all){$('pex').innerHTML=`<p><b>All ${n} parts together</b> make the full curve for θ from ${fpi(T0)} to ${fpi(T1)}. Dashed parts are where r &lt; 0.</p><p>Use Previous and Next to walk through them one at a time.</p>`}
- else{
-  const m=(p.a+p.b)/2,dq=quad(Math.cos(m),Math.sin(m)),lq=quad(p.rm*Math.cos(m),p.rm*Math.sin(m));
-  const grow=Math.abs(p.re)>Math.abs(p.rs)+1e-6?'moves away from the pole':Math.abs(p.re)<Math.abs(p.rs)-1e-6?'moves in toward the pole':'stays the same distance from the pole';
-  const z=[p.a,p.b].filter(t=>Math.abs(rAt(t))<1e-6).map(fpi);
-  $('pex').innerHTML=`<p><b style="color:${PC[S.cur%6]}">Part ${S.cur+1} of ${n}.</b> θ turns from ${fpi(p.a)} to ${fpi(p.b)} and r goes from ${f(p.rs,2)} to ${f(p.re,2)}.</p>`+
-   `<p>As θ turns, the point ${grow}${z.length?`, touching the pole at θ = ${z.join(' and ')}`:''}.</p>`+
-   (p.neg?`<p style="color:var(--c2)">r is negative here, so every point is drawn on the opposite ray (θ + π). θ points into ${dq}, but this part lands in ${lq}. It is drawn dashed.</p>`:`<p>r is positive, so the points sit on the rays at angle θ itself, in ${lq}.</p>`);
- }
- $('prev').disabled=!S.all&&S.cur<=0;$('next').disabled=!S.all&&S.cur>=n-1;$('all').classList.toggle('on',S.all);
+ $('ptb').innerHTML=PARTS.map((p,j)=>{const m=(p.a+p.b)/2;return`<tr data-j="${j}"><td><span class="sw" style="background:${PC[j%6]}"></span>${j+1}</td><td>${fpi(p.a)} → ${fpi(p.b)}</td><td>${f(p.rs,2)} → ${f(p.re,2)}</td><td>${quad(p.rm*Math.cos(m),p.rm*Math.sin(m)).replace('Quadrant','Q')}</td></tr>`}).join('');
+ lastPT='';partText();
  const pr=PRE.find(q=>q.e===S.e),cart=pr?pr.cart(S.a,S.b,S.n):null;
  $('cart').innerHTML=cart?esc(cart):`<span style="font-family:IBM Plex Sans,sans-serif;color:var(--mut)">No short equation here. Use the parametric form instead:</span><br>x = (${esc(S.e)})·cos θ<br>y = (${esc(S.e)})·sin θ`;
  $('fact').textContent=pr?pr.fact:'Substitute r = √(x² + y²), cos θ = x / r and sin θ = y / r to try converting your own curve.';
  document.querySelectorAll('#pre button').forEach((b,i)=>b.classList.toggle('on',PRE[i].e===S.e));
+}
+
+/* ---------- exact polar areas: trig polynomials with rational coefficients ---------- */
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};
+class Fr{constructor(n,d=1){if(d<0){n=-n;d=-d}const g=gcd(n,d);this.n=n/g;this.d=d/g;if(Math.abs(this.n)>1e13||this.d>1e13)throw Error('numbers got too large for an exact answer')}
+ add(o){return new Fr(this.n*o.d+o.n*this.d,this.d*o.d)}mul(o){return new Fr(this.n*o.n,this.d*o.d)}neg(){return new Fr(-this.n,this.d)}div(o){return new Fr(this.n*o.d,this.d*o.n)}z(){return this.n===0}v(){return this.n/this.d}}
+const FR0=new Fr(0),FR1=new Fr(1),FRH=new Fr(1,2);
+function toQ(x,maxD=720){if(!isFinite(x))return null;for(let d=1;d<=maxD;d++){const n=Math.round(x*d);if(Math.abs(x*d-n)<1e-9*Math.max(1,Math.abs(x*d)))return new Fr(n,d)}return null}
+const TPn=()=>new Map();
+function addT(P,k,s,m,c){if(c.z())return;if(m.n<0){m=m.neg();if(s==='s')c=c.neg()}if(m.z()&&s==='s')return;const key=k+'|'+s+'|'+m.n+'/'+m.d,o=P.get(key);if(o){o.c=o.c.add(c);if(o.c.z())P.delete(key)}else P.set(key,{k,s,m,c});if(P.size>300)throw Error('the expansion has too many terms')}
+function tpAdd(A,B,sg){const R=TPn();for(const t of A.values())addT(R,t.k,t.s,t.m,t.c);for(const t of B.values())addT(R,t.k,t.s,t.m,sg<0?t.c.neg():t.c);return R}
+function tpMul(A,B){const R=TPn();for(const x of A.values())for(const y of B.values()){const k=x.k+y.k,c=x.c.mul(y.c).mul(FRH),d=x.m.add(y.m.neg()),s=x.m.add(y.m);
+ if(x.s==='c'&&y.s==='c'){addT(R,k,'c',d,c);addT(R,k,'c',s,c)}
+ else if(x.s==='s'&&y.s==='s'){addT(R,k,'c',d,c);addT(R,k,'c',s,c.neg())}
+ else if(x.s==='s'){addT(R,k,'s',s,c);addT(R,k,'s',d,c)}
+ else{addT(R,k,'s',s,c);addT(R,k,'s',d,c.neg())}}return R}
+const tpC=c=>{const R=TPn();addT(R,0,'c',FR0,c);return R};
+function tpConst(P){let v=FR0;for(const t of P.values()){if(t.k||!t.m.z())return null;v=v.add(t.c)}return v}
+function tpLin(P){let p=FR0,q=FR0;for(const t of P.values()){if(t.k>1||!t.m.z())return null;if(t.k===1)p=p.add(t.c);else q=q.add(t.c)}return{p,q}}
+function tpOf(n,V){
+ if(n.t==='num'){const q=toQ(n.v);if(!q)throw Error('it uses a constant such as π or e inside f(θ)');return tpC(q)}
+ if(n.t==='var'){if(n.v==='t'){const R=TPn();addT(R,1,'c',FR0,FR1);return R}const q=toQ(V[n.v]);if(!q)throw Error('the value of '+n.v+' is not a simple fraction');return tpC(q)}
+ if(n.t==='neg')return tpAdd(TPn(),tpOf(n.a,V),-1);
+ if(n.t==='fn'){if(n.f!=='sin'&&n.f!=='cos')throw Error(n.f+'( ) has no closed-form area here');const A=tpOf(n.a,V),L=tpLin(A);if(!L)throw Error(n.f+' of '+'a non-linear argument has no closed form here');if(!L.q.z())throw Error(n.f+'(pθ + q) with q ≠ 0 is not supported for exact answers');if(L.p.z())return n.f==='cos'?tpC(FR1):TPn();const R=TPn();addT(R,0,n.f==='cos'?'c':'s',L.p,FR1);return R}
+ const A=tpOf(n.a,V),B=n.op==='^'?null:tpOf(n.b,V);
+ if(n.op==='+')return tpAdd(A,B,1);if(n.op==='-')return tpAdd(A,B,-1);if(n.op==='*')return tpMul(A,B);
+ if(n.op==='/'){const c=tpConst(B);if(!c||c.z())throw Error('dividing by an expression in θ has no closed form here');return tpMul(A,tpC(new Fr(c.d,c.n)))}
+ const e=tpConst(tpOf(n.b,V));if(!e||e.d!==1||e.n<0||e.n>8)throw Error('only whole-number powers 0 to 8 are supported');let R=tpC(FR1);for(let i=0;i<e.n;i++)R=tpMul(R,A);return R;
+}
+function intT(R,k,s,m,c){if(m.z()){addT(R,k+1,'c',FR0,c.div(new Fr(k+1)));return}const im=new Fr(m.d,m.n);
+ if(s==='c'){addT(R,k,'s',m,c.mul(im));if(k>0)intT(R,k-1,'s',m,c.mul(im).mul(new Fr(-k)))}
+ else{addT(R,k,'c',m,c.mul(im).neg());if(k>0)intT(R,k-1,'c',m,c.mul(im).mul(new Fr(k)))}}
+function tpInt(P){const R=TPn();for(const t of P.values())intT(R,t.k,t.s,t.m,t.c);return R}
+/* exact numbers: rational combinations of π^j·√r, r ∈ {1,2,3,6} */
+const COS=[[[1,FR1]],[[6,new Fr(1,4)],[2,new Fr(1,4)]],[[3,FRH]],[[2,FRH]],[[1,FRH]],[[6,new Fr(1,4)],[2,new Fr(-1,4)]],[]];
+const ngv=a=>a.map(([r,q])=>[r,q.neg()]);
+function cosK(k){k=((k%24)+24)%24;return k<=6?COS[k]:k<=12?ngv(COS[12-k]):k<=18?ngv(COS[k-12]):COS[24-k]}
+const sinK=k=>cosK(6-k);
+function exAdd(X,j,r,q){if(q.z())return;const key=j+'|'+r,o=X.get(key);const v=o?o.add(q):q;if(v.z())X.delete(key);else X.set(key,v)}
+function tpAt(P,qa){const X=new Map();for(const t of P.values()){let c=t.c;for(let i=0;i<t.k;i++)c=c.mul(qa);if(c.z())continue;
+ if(t.m.z()){exAdd(X,t.k,1,c);continue}const ang=t.m.mul(qa).mul(new Fr(12));if(ang.d!==1)throw Error('sin or cos at this bound is not a standard angle');
+ for(const[r,q]of(t.s==='c'?cosK(ang.n):sinK(ang.n)))exAdd(X,t.k,r,c.mul(q))}return X}
+function exSub(A,B,scale){const X=new Map();for(const[k,q]of A){const[j,r]=k.split('|').map(Number);exAdd(X,j,r,q.mul(scale))}for(const[k,q]of B){const[j,r]=k.split('|').map(Number);exAdd(X,j,r,q.mul(scale).neg())}return X}
+const SUP=['','','²','³','⁴','⁵','⁶','⁷','⁸','⁹'];
+const exVal=X=>{let s=0;for(const[k,q]of X){const[j,r]=k.split('|').map(Number);s+=q.v()*Math.sqrt(r)*Math.PI**j}return s};
+function exStr(X){const es=[...X.entries()].map(([k,q])=>{const[j,r]=k.split('|').map(Number);return{j,r,q}}).sort((a,b)=>b.j-a.j||a.r-b.r);
+ if(!es.length)return'0';
+ return es.map((e,i)=>{const sym=(e.r>1?'√'+e.r:'')+(e.j?'π'+(e.j>1?SUP[e.j]:''):''),a=Math.abs(e.q.n),body=(a===1&&sym?'':a)+sym+(e.q.d>1?'/'+e.q.d:'');return(i?(e.q.n<0?' − ':' + '):(e.q.n<0?'−':''))+body}).join('');}
+function tpStr(P){const ts=[...P.values()].sort((a,b)=>a.m.v()-b.m.v()||b.k-a.k||(a.s<b.s?-1:1));if(!ts.length)return'0';
+ return ts.map((t,i)=>{const a=Math.abs(t.c.n),fr=t.c.d>1?`(${a}/${t.c.d})`:a===1?'':String(a),th=t.k?'θ'+(t.k>1?SUP[t.k]:''):'',mm=t.m.d>1?`(${t.m.n}/${t.m.d})`:t.m.n===1?'':String(t.m.n),tr=t.m.z()?'':(t.s==='c'?'cos ':'sin ')+mm+'θ';
+  let body=fr+(fr&&(th||tr)&&fr.startsWith('(')?'':'')+th+(th&&tr?' ':'')+(tr&&(fr||th)&&!th?' ':'')+tr;if(!body)body='1';
+  return(i?(t.c.n<0?' − ':' + '):(t.c.n<0?'−':''))+body}).join('')}
+function exactArea(fs,gs,a,b,V){
+ const qa=toQ(a/Math.PI,24),qb=toQ(b/Math.PI,24);if(!qa||!qb)throw Error('α and β must be multiples of π such as π/6 or 3π/4');
+ const F=tpOf(parse(fs),V),f2=tpMul(F,F);let I=f2;if(gs&&gs.trim()){const G=tpOf(parse(gs),V);I=tpAdd(f2,tpMul(G,G),-1)}
+ const Fi=tpInt(I),Fb=tpAt(Fi,qb),Fa=tpAt(Fi,qa),A=exSub(Fb,Fa,FRH);
+ return{I,Fi,Fb,Fa,A,val:exVal(A)};
 }
 
 /* ================= STEP 4: area ================= */
@@ -612,7 +690,7 @@ let AO=null,AI=null,AA=0,AB=0;
 function setA(k){const x=AEX[k];Object.assign(AS,{k,o:x.o,i:x.i,a:x.a,b:x.b});$('ao').value=x.o;$('ai').value=x.i;$('aa').value=x.a;$('ab').value=x.b;refA()}
 function buildA(){
  try{const o=comp(parse(AS.o)),i=AS.i.trim()?comp(parse(AS.i)):null,a=ev(AS.a),b=ev(AS.b);if(!(b>a))throw Error('β must be larger than α');if(b-a>8*PI)throw Error('Keep β − α under 8π');AO=o;AI=i;AA=a;AB=b;$('ae').textContent=''}
- catch(e){$('ae').textContent=e.message}
+ catch(e){$('ae').textContent=e.message;return false}
  return !!AO;
 }
 const fo=t=>AO(env(t)),gi=t=>AI?AI(env(t)):0;
@@ -639,8 +717,19 @@ function draw4(){
 function refA(){
  if(!buildA())return;
  const{I,R}=areaNums(),x=AEX[AS.k],same=x&&x.o===AS.o&&x.i===AS.i&&x.a===AS.a&&x.b===AS.b;
- $('ast').innerHTML=same?`<div><strong>A = ${esc(x.ex)}</strong><span>exact answer</span></div>`:`<div><strong>A ≈ ${f(I,4)}</strong><span>area for your curve</span></div>`;
- $('aw').innerHTML=same?x.w.map(t=>`<li>${esc(t)}</li>`).join(''):`<li>A = ½ ∫ from ${esc(fpi(AA))} to ${esc(fpi(AB))} of ( [${esc(AS.o)}]²${AS.i.trim()?` − [${esc(AS.i)}]²`:''} ) dθ</li><li>Numerically (Simpson’s rule) A ≈ <b>${f(I,4)}</b></li><li style="list-style:none;color:var(--mut);font-family:IBM Plex Sans,sans-serif">Check the picture: the shaded region should be covered exactly once.</li>`;
+ if(same){$('ast').innerHTML=`<div><strong>A = ${esc(x.ex)}</strong><span>exact answer</span></div>`;$('aw').innerHTML=x.w.map(t=>`<li>${esc(t)}</li>`).join('')}
+ else{
+  const setup=`<li>Set up: A = ½ ∫ from ${esc(fpi(AA))} to ${esc(fpi(AB))} of ( [${esc(AS.o)}]²${AS.i.trim()?` − [${esc(AS.i)}]²`:''} ) dθ</li>`;
+  try{
+   const X=exactArea(AS.o,AS.i,AA,AB,{a:S.a,b:S.b,n:S.n});
+   if(Math.abs(X.val-I)>1e-6*Math.max(1,Math.abs(I)))throw Error('check failed');
+   $('ast').innerHTML=`<div><strong>A = ${esc(exStr(X.A))}</strong><span>exact answer ≈ ${f(X.val,4)}</span></div>`;
+   $('aw').innerHTML=setup+`<li>Expand the square, using cos²u = ½(1 + cos 2u), sin²u = ½(1 − cos 2u) and the product-to-sum rules:<br>${AS.i.trim()?'[f(θ)]² − [g(θ)]²':'[f(θ)]²'} = ${esc(tpStr(X.I))}</li><li>Integrate term by term${[...X.I.values()].some(t=>t.k&&!t.m.z())?' (integration by parts for θ·sin and θ·cos terms)':''}:<br>F(θ) = ${esc(tpStr(X.Fi))}</li><li>Evaluate: F(${esc(fpi(AB))}) = ${esc(exStr(X.Fb))} and F(${esc(fpi(AA))}) = ${esc(exStr(X.Fa))}</li><li>A = ½ [F(${esc(fpi(AB))}) − F(${esc(fpi(AA))})] = <b>${esc(exStr(X.A))}</b> ≈ ${f(X.val,4)}</li>`+(X.val<0?'<li style="list-style:none;color:var(--c2);font-family:IBM Plex Sans,sans-serif">The result is negative, so g(θ) is larger than f(θ) here. Swap f and g.</li>':'');
+  }catch(e){
+   $('ast').innerHTML=`<div><strong>A ≈ ${f(I,4)}</strong><span>no exact form here</span></div>`;
+   $('aw').innerHTML=setup+`<li style="list-style:none;font-family:IBM Plex Sans,sans-serif;color:var(--mut)">An exact answer isn't available because ${esc(e.message==='check failed'?'the exact and numerical values disagree':e.message)}. Exact answers work for sums and products of θ, sin(kθ) and cos(kθ) with whole-number powers, and limits that are multiples of π/12 or π/4.</li><li>Numerical value (Simpson’s rule): A ≈ <b>${f(I,4)}</b></li>`;
+  }
+ }
  document.querySelectorAll('#aex button').forEach((b,i)=>b.classList.toggle('on',same&&i===AS.k));
  draw4();
 }
@@ -649,33 +738,40 @@ $('aex').addEventListener('click',e=>{const b=e.target.closest('button');if(b)se
 let atm=0;
 for(const id of['ao','ai','aa','ab'])$(id).addEventListener('input',()=>{clearTimeout(atm);atm=setTimeout(()=>{AS.o=$('ao').value;AS.i=$('ai').value;AS.a=$('aa').value;AS.b=$('ab').value;refA()},180)});
 function drawAll(){draw1();draw2();draw3();drawTrace();draw4()}
-function refresh(){if(build()){texts();draw2();draw3();drawTrace()}save()}
+function refresh(){if(build()){lastPT='';texts();draw2();draw3();drawTrace()}save()}
 /* animation */
 const still=matchMedia('(prefers-reduced-motion: reduce)');
 let raf=0,playing=false;
 function stop(){cancelAnimationFrame(raf);playing=false;$('play').textContent='▶';$('play').setAttribute('aria-label','Play tracer')}
-function run(fa,fb,ms){stop();if(still.matches){S.th=fb;$('th').value=Math.round(fb*1000);drawTrace();return}playing=true;$('play').textContent='❚❚';$('play').setAttribute('aria-label','Pause tracer');const t0=performance.now();const step=now=>{const s=Math.min(1,(now-t0)/ms);S.th=fa+(fb-fa)*s;$('th').value=Math.round(S.th*1000);drawTrace();if(s<1&&playing)raf=requestAnimationFrame(step);else stop()};raf=requestAnimationFrame(step)}
+function frame(){draw2();draw3();drawTrace();partText()}
+let fq=0;const queue=()=>{if(!fq)fq=requestAnimationFrame(()=>{fq=0;frame()})};
+function setTh(v){S.th=Math.max(0,Math.min(1,v));$('th').value=Math.round(S.th*2000);queue()}
+function run(fa,fb,ms){stop();if(ms<=0){setTh(fb);return}playing=true;$('play').textContent='❚❚';$('play').setAttribute('aria-label','Pause tracer');const t0=performance.now();const step=now=>{const s=Math.min(1,(now-t0)/ms);S.th=fa+(fb-fa)*s;$('th').value=Math.round(S.th*2000);frame();if(s<1&&playing)raf=requestAnimationFrame(step);else stop()};raf=requestAnimationFrame(step)}
 const frac=t=>(t-T0)/(T1-T0);
-function tracePart(){const p=PARTS[S.cur];if(p&&!S.all)run(frac(p.a),frac(p.b),2200);else run(0,1,9000)}
-function go(j){S.all=false;S.cur=Math.max(0,Math.min(PARTS.length-1,j));texts();draw2();draw3();tracePart();save()}
+function tracePart(){let j=curPart();if(S.th>=1||j<0)j=0;const p=PARTS[j];if(p)run(frac(p.a),frac(p.b),2200)}
+function go(j){const p=PARTS[j];if(p)run(frac(p.a),frac(p.b),2200)}
+function nextPart(){const t=thNow(),p=PARTS.find(q=>q.b>t+1e-9&&(S.th>0||q.b>T0));if(p)run(S.th,frac(p.b),Math.max(500,2200*(p.b-Math.max(t,p.a))/(p.b-p.a)))}
+function prevPart(){const t=thNow();let b=T0;for(const p of PARTS)if(p.b<t-1e-9)b=p.b;stop();setTh(frac(b))}
 /* wiring */
 function ui(){
  $('ex').value=S.e;$('t0').value=S.t0;$('t1').value=S.t1;
  for(const k of['a','b','n']){$('p'+k).value=S[k];$('o'+k).textContent=f(S[k],2)}
- $('th').value=Math.round(S.th*1000);
+ $('th').value=Math.round(S.th*2000);
 }
 $('pre').innerHTML=PRE.map((p,i)=>`<button type="button" data-i="${i}">${p.nm}</button>`).join('');
-$('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=PRE[+b.dataset.i];stop();Object.assign(S,{e:p.e,t0:p.t0,t1:p.t1,a:p.a,b:p.b,n:p.n,cur:0,all:false,th:0});ui();refresh()});
+$('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=PRE[+b.dataset.i];stop();Object.assign(S,{e:p.e,t0:p.t0,t1:p.t1,a:p.a,b:p.b,n:p.n,th:0});ui();refresh()});
 let tmo=0;
 for(const id of['ex','t0','t1'])$(id).addEventListener('input',()=>{clearTimeout(tmo);tmo=setTimeout(()=>{S.e=$('ex').value;S.t0=$('t0').value;S.t1=$('t1').value;refresh()},180)});
-for(const k of['a','b','n'])$('p'+k).addEventListener('input',()=>{S[k]=+$('p'+k).value;$('o'+k).textContent=f(S[k],2);refresh()});
+let rq=0;const refreshSoon=()=>{if(!rq)rq=requestAnimationFrame(()=>{rq=0;refresh()})};
+for(const k of['a','b','n'])$('p'+k).addEventListener('input',()=>{S[k]=+$('p'+k).value;$('o'+k).textContent=f(S[k],2);refreshSoon()});
 $('tstep').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.ts=+b.dataset.d;texts();draw2();draw3();save()});
-$('th').addEventListener('input',()=>{stop();S.th=+$('th').value/1000;drawTrace()});
-$('play').addEventListener('click',()=>{if(playing){stop();return}const s=S.th>=.999?0:S.th;run(s,1,9000*(1-s))});
-$('prev').addEventListener('click',()=>go(S.all?PARTS.length-1:S.cur-1));
-$('next').addEventListener('click',()=>go(S.all?0:S.cur+1));
+$('th').addEventListener('input',()=>{stop();setTh(+$('th').value/2000)});
+$('play').addEventListener('click',()=>{if(playing){stop();return}const s=S.th>=.999?0:S.th;run(s,1,10000*(1-s))});
+$('prev').addEventListener('click',prevPart);
+$('next').addEventListener('click',nextPart);
+$('rst').addEventListener('click',()=>{stop();setTh(0)});
 $('tpart').addEventListener('click',tracePart);
-$('all').addEventListener('click',()=>{S.all=!S.all;texts();draw2();draw3();save()});
+$('all').addEventListener('click',()=>{stop();setTh(1)});
 $('ptb').addEventListener('click',e=>{const tr=e.target.closest('tr');if(tr)go(+tr.dataset.j)});
 
 /* ---------- graph tools: zoom, pan, reset, grid, PNG, full screen, coordinates ---------- */
@@ -736,6 +832,32 @@ tools(A,'step1-point',false);tools(G2,'r-against-theta',true);tools(G3,'xy-plane
  function loop(now){const el=(now-t0)/1000,tr=4.5,hold=1.6,fade=.6;let p=Math.min(1,el/tr),al=1;if(el>tr+hold)al=Math.max(0,1-(el-tr-hold)/fade);frame(p,al);if(el>tr+hold+fade){ci=(ci+1)%HC.length;t0=now}if(run)hraf=requestAnimationFrame(loop)}
  const hro=new ResizeObserver(()=>{fit();if(still.matches)frame(1,1)});hro.observe(hv);fit();
  if(still.matches)frame(1,1);else{hraf=requestAnimationFrame(loop);const io=new IntersectionObserver(en=>{const v=en[0].isIntersecting;if(v&&!run){run=true;t0=performance.now();hraf=requestAnimationFrame(loop)}else if(!v){run=false;cancelAnimationFrame(hraf)}});io.observe(hv)}
+}
+
+/* ---------- math keyboard ---------- */
+{
+ const KB=$('mkb');let tgt=null;
+ const K=[['θ','θ'],['π','π'],['√','√('],['^','^'],['(','('],[')',')'],['a','a'],['b','b'],
+  ['sin','sin(','fn'],['cos','cos(','fn'],['tan','tan(','fn'],['sec','sec(','fn'],['exp','exp(','fn'],['ln','ln(','fn'],['abs','abs(','fn'],['n','n'],
+  ['1','1'],['2','2'],['3','3'],['4','4'],['5','5'],['6','6'],['7','7'],['8','8'],
+  ['9','9'],['0','0'],['.','.'],['+','+'],['−','-'],['×','*'],['÷','/'],['x²','^2'],
+  ['←','L'],['→','R'],['⌫','B'],['Clear','C','w2'],['Done','D','w3 done']];
+ KB.innerHTML=K.map(([l,v,c])=>`<button type="button" data-v="${esc(v)}" class="${c||''}" aria-label="${esc(l==='⌫'?'Backspace':l==='←'?'Move left':l==='→'?'Move right':l)}">${esc(l)}</button>`).join('');
+ const fire=()=>tgt.dispatchEvent(new Event('input',{bubbles:true}));
+ KB.addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault()});
+ KB.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!tgt)return;const v=b.dataset.v,s0=tgt.selectionStart??tgt.value.length,s1=tgt.selectionEnd??s0;
+  if(v==='D'){KB.hidden=true;tgt.blur();return}
+  if(v==='L'){const q=Math.max(0,s0-1);tgt.setSelectionRange(q,q)}
+  else if(v==='R'){const q=Math.min(tgt.value.length,s1+1);tgt.setSelectionRange(q,q)}
+  else if(v==='B'){if(s0!==s1)tgt.setRangeText('',s0,s1,'end');else if(s0>0)tgt.setRangeText('',s0-1,s0,'end');fire()}
+  else if(v==='C'){tgt.value='';fire()}
+  else{tgt.setRangeText(v,s0,s1,'end');fire()}
+  tgt.focus();
+ });
+ const IDS=['ex','t0','t1','ix','iy','ir','it','pa1','pa2','ao','ai','aa','ab'];
+ for(const id of IDS){const el=$(id);el.addEventListener('focus',()=>{tgt=el;const host=el.closest('.rq,.form')||el;if(KB.previousElementSibling!==host)host.after(KB);KB.hidden=false})}
+ document.addEventListener('pointerdown',e=>{if(KB.hidden)return;if(KB.contains(e.target)||IDS.includes(e.target.id))return;KB.hidden=true});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')KB.hidden=true});
 }
 const ro=new ResizeObserver(()=>{for(const P of[A,G2,G3,G4])size(P);drawAll()});
 for(const P of[A,G2,G3,G4])ro.observe(P.fig);
