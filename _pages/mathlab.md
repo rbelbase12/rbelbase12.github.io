@@ -24,6 +24,6 @@ A Calculus I learning game. Read a short lesson, then ride a curve through seven
 
 Learn polar coordinates in four steps. Convert points between (x, y) and (r, θ) with worked steps and practice questions. Plot r against θ beside the xy-plane and watch each part of the curve carried onto a polar grid, with presets for roses, cardioids, limaçons, spirals and more. Finish with areas in polar form, A = ½∫r² dθ, through worked examples. Every graph has zoom, pan and PNG download.
 
-[Open the Polar Coordinates Lab →](/mathlab/polar-labs/){: .btn .btn--primary}
+[Open the Polar Coordinates Lab →](/mathlab/polar-lab/){: .btn .btn--primary}
 
 *More labs coming soon.*
