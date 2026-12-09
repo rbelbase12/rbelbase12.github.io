@@ -10,7 +10,7 @@ author_profile: true
 I am a PhD candidate in Mathematics at the **University of Idaho**, Moscow, ID, USA, specializing in **Applied Harmonic Analysis**, **Frame Theory**, and **Signal Processing**. I am passionate about both mathematical research and teaching, with over a decade of experience educating students at secondary and university levels.
 
 <div class="link-pills">
-  <a href="mailto:rbelbase@uidaho.edu"><i class="fa-solid fa-envelope" aria-hidden="true"></i> rbelbase@uidaho.edu</a>
+  <a href="mailto:rbelbase@uidaho.edu"><i class="fa-solid fa-envelope" aria-hidden="true"></i> Email</a>
   <a href="https://github.com/rbelbase12"><i class="fa-brands fa-github" aria-hidden="true"></i> GitHub</a>
   <a href="https://www.linkedin.com/in/rajibbelbase/"><i class="fa-brands fa-linkedin" aria-hidden="true"></i> LinkedIn</a>
   <a href="https://sites.google.com/view/rbelbase/home"><i class="fa-brands fa-google" aria-hidden="true"></i> Google Site</a>
