@@ -17,7 +17,8 @@ Closed forms are given; proofs are left as exercises (or future posts).
 
 ---
 
-<!-- MathJax: renders LaTeX in any GitHub Pages theme -->
+<!-- MathJax settings for this post: allow $...$ for inline math.
+     The site footer loads MathJax itself, after this runs. -->
 <script>
 MathJax = {
   tex: {
@@ -27,7 +28,6 @@ MathJax = {
   }
 };
 </script>
-<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
  
 <style>
 .integral-block {
