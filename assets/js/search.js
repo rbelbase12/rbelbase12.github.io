@@ -69,6 +69,9 @@
             d.excerpt = decodeEntities(d.excerpt);
             d.content = decodeEntities(d.content);
             d._title = normalize(d.title);
+            // Menu labels (like "CV") count as part of the title
+            d._names = [d._title].concat(d.keywords ? [normalize(d.keywords)] : []);
+            d._title = d._names.join(" ");
             d._body = normalize(d.excerpt + " " + d.content);
             return d;
           });
@@ -95,6 +98,8 @@
       if (inTitle) score += 10;
       if (inBody) score += 1 + Math.min(doc._body.split(t).length - 2, 5) * 0.5;
     }
+    // The query is exactly a page's title or menu label: put that page first
+    if (doc._names.indexOf(phrase) !== -1) score += 100;
     if (phrase.length > 2) {
       if (doc._title.indexOf(phrase) !== -1) score += 20;
       else if (doc._body.indexOf(phrase) !== -1) score += 5;
