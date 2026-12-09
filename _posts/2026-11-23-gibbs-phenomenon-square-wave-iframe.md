@@ -2,6 +2,9 @@
 layout: single
 title: "The Gibbs Phenomenon of the Square Wave"
 date: 2026-11-23
+permalink: /posts/2026/11/gibbs-phenomenon-square-wave/
+redirect_from:
+  - /fourier analysis/gibbs-phenomenon-square-wave-iframe/
 excerpt: "Why adding more sine waves never removes the overshoot at a jump, and exactly how big it is."
 categories:
   - Fourier Analysis

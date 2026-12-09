@@ -1,6 +1,9 @@
 ---
-title: "An Application of Fourier Analysis: Proving the Basel Problem ($$\\sum_{n=1}^\\infty n^{-2}=\\pi^2/6$$)"
+title: "An Application of Fourier Analysis: Proving the Basel Problem (∑ 1/n² = π²/6)"
 date: 2026-11-11
+permalink: /posts/2026/11/basel-problem-plancherel/
+redirect_from:
+  - /blog/basel-problem-plancherel/
 categories:
   - blog
 tags:
