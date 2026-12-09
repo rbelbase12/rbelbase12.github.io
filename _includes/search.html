@@ -1,0 +1,12 @@
+{% include base_path %}
+<div id="site-search" class="search-overlay" role="dialog" aria-modal="true" aria-label="Search this site" hidden data-index="{{ site.baseurl }}/search.json">
+  <div class="search-overlay__panel">
+    <form class="search-overlay__form" role="search" action="javascript:void(0)">
+      <i class="fa-solid fa-magnifying-glass search-overlay__icon" aria-hidden="true"></i>
+      <input type="search" id="site-search-input" class="search-overlay__input" placeholder="Search pages, publications, talks, teaching…" autocomplete="off" spellcheck="false" aria-label="Search" aria-controls="site-search-results">
+      <button type="button" class="search-overlay__close" aria-label="Close search">Esc</button>
+    </form>
+    <p class="search-overlay__status" aria-live="polite"></p>
+    <ol id="site-search-results" class="search-overlay__results" role="listbox"></ol>
+  </div>
+</div>
