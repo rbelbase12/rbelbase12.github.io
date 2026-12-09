@@ -69,9 +69,9 @@ $$\int_1^{\infty} f(x)\,dx = \lim_{k \to \infty} \int_1^k f(x)\,dx$$
 
 ### 2.1 Geometric Series (Must Memorize)
 
-$$\sum_{n=1}^{\infty} ar^{n-1} = \frac{a}{1-r}, \quad |r| < 1$$
+$$\sum_{n=1}^{\infty} ar^{n-1} = \frac{a}{1-r}, \quad \vert r\vert  < 1$$
 
-The partial sum simplifies to $$S_k = (a - ar^k)/(1-r)$$. Taking $$k \to \infty$$ gives the result above when $$|r| < 1$$. The series diverges for $$|r| \geq 1$$.
+The partial sum simplifies to $$S_k = (a - ar^k)/(1-r)$$. Taking $$k \to \infty$$ gives the result above when $$\vert r\vert  < 1$$. The series diverges for $$\vert r\vert  \geq 1$$.
 
 ### 2.2 Telescoping Series
 
@@ -158,9 +158,9 @@ A series $$\sum a_n$$ is **alternating** if it can be written as:
 
 $$\sum_{n=1}^{\infty} (-1)^{n-1} b_n = b_1 - b_2 + b_3 - b_4 + \cdots, \quad b_n > 0$$
 
-> **Alternating Series Test (AST).** Let $$\sum a_n$$ be an alternating series. If $$\{|a_n|\}$$ is decreasing and $$\lim_{n \to \infty} |a_n| = 0$$, then $$\sum a_n$$ converges [Stewart §11.5].
+> **Alternating Series Test (AST).** Let $$\sum a_n$$ be an alternating series. If $$\{\vert a_n\vert \}$$ is decreasing and $$\lim_{n \to \infty} \vert a_n\vert  = 0$$, then $$\sum a_n$$ converges [Stewart §11.5].
 
-The proof uses the Monotone Convergence Theorem applied separately to the even and odd partial sums; the condition $$\lim |a_n| = 0$$ forces both subsequences to the same limit.
+The proof uses the Monotone Convergence Theorem applied separately to the even and odd partial sums; the condition $$\lim \vert a_n\vert  = 0$$ forces both subsequences to the same limit.
 
 **Classic example:** The alternating harmonic series
 
@@ -168,13 +168,13 @@ $$\sum_{n=1}^{\infty} \frac{(-1)^{n-1}}{n} = 1 - \frac{1}{2} + \frac{1}{3} - \fr
 
 converges by the AST, and its sum equals $$\ln 2$$.
 
-⚠️ Always check the Divergence Test first. If $$\lim |a_n| \neq 0$$, the series diverges by the Divergence Test — the AST cannot be applied.
+⚠️ Always check the Divergence Test first. If $$\lim \vert a_n\vert  \neq 0$$, the series diverges by the Divergence Test — the AST cannot be applied.
 
 ### 5.2 Alternating Series Estimation Theorem (ASE)
 
 > **ASE Theorem.** If $$\sum a_n$$ converges by the AST and the $$k$$th remainder is $$R_k = S - S_k$$, then:
 >
-> $$|R_k| \leq |a_{k+1}|$$
+> $$\vert R_k\vert  \leq \vert a_{k+1}\vert $$
 >
 > The error is bounded by the **absolute value of the first omitted term**. Moreover, the true sum $$S$$ always lies between two consecutive partial sums $$S_k$$ and $$S_{k+1}$$.
 
@@ -182,12 +182,12 @@ converges by the AST, and its sum equals $$\ln 2$$.
 
 ### 5.3 Absolute and Conditional Convergence
 
-- $$\sum a_n$$ is **absolutely convergent** if $$\sum |a_n|$$ converges.
-- $$\sum a_n$$ is **conditionally convergent** if $$\sum a_n$$ converges but $$\sum |a_n|$$ diverges.
+- $$\sum a_n$$ is **absolutely convergent** if $$\sum \vert a_n\vert $$ converges.
+- $$\sum a_n$$ is **conditionally convergent** if $$\sum a_n$$ converges but $$\sum \vert a_n\vert $$ diverges.
 
 **Theorem:** Absolute convergence implies convergence (but not the other way around).
 
-| Series | $$\sum\|a_n\|$$ | Verdict |
+| Series | $$\sum\vert a_n\vert $$ | Verdict |
 |--------|----------------|---------|
 | $$\sum (-1)^{n-1}/n^2$$ | Converges ($$p$$-series, $$p=2$$) | **Absolutely convergent** |
 | $$\sum (-1)^{n-1}/n$$ | Diverges (harmonic) | **Conditionally convergent** |
@@ -200,7 +200,7 @@ converges by the AST, and its sum equals $$\ln 2$$.
 
 The Ratio Test detects whether a series behaves like a geometric series [Stewart §11.6]. Compute:
 
-$$L = \lim_{n \to \infty} \left|\frac{a_{n+1}}{a_n}\right|$$
+$$L = \lim_{n \to \infty} \left\vert \frac{a_{n+1}}{a_n}\right\vert $$
 
 | $$L$$ | Conclusion |
 |--------|-----------|
@@ -212,13 +212,13 @@ $$L = \lim_{n \to \infty} \left|\frac{a_{n+1}}{a_n}\right|$$
 
 **Example:** For $$\displaystyle\sum_{n=1}^{\infty} \frac{(-3)^n}{n!}$$, we compute:
 
-$$\left|\frac{a_{n+1}}{a_n}\right| = \frac{3}{n+1} \;\to\; 0 < 1$$
+$$\left\vert \frac{a_{n+1}}{a_n}\right\vert  = \frac{3}{n+1} \;\to\; 0 < 1$$
 
 So the series **converges absolutely**.
 
 ### 6.2 The Root Test
 
-$$L = \lim_{n \to \infty} \sqrt[n]{|a_n|}$$
+$$L = \lim_{n \to \infty} \sqrt[n]{\vert a_n\vert }$$
 
 Same conclusion table as the Ratio Test. Best used when $$a_n = (f(n))^n$$.
 
@@ -255,7 +255,7 @@ For any power series, exactly one of three things is true:
 
 1. The series converges **only** at $$x = a$$.
 2. The series converges for **all** $$x$$.
-3. There is a number $$R > 0$$ such that the series converges for $$|x - a| < R$$ and diverges for $$|x - a| > R$$.
+3. There is a number $$R > 0$$ such that the series converges for $$\vert x - a\vert  < R$$ and diverges for $$\vert x - a\vert  > R$$.
 
 $$R$$ is the **radius of convergence**. The **interval of convergence** is centered at $$a$$ with half-width $$R$$. Always check the **endpoints** separately — the series may converge or diverge there.
 
@@ -287,7 +287,7 @@ By **substitution**, **differentiation**, and **integration**, we derive power s
 
 Since $$\frac{d}{dx}\ln(1+x) = \frac{1}{1+x}$$, and we know:
 
-$$\frac{1}{1+x} = \sum_{n=0}^{\infty}(-1)^n x^n, \quad |x| < 1$$
+$$\frac{1}{1+x} = \sum_{n=0}^{\infty}(-1)^n x^n, \quad \vert x\vert  < 1$$
 
 integrating term-by-term and using $$\ln(1) = 0$$ to find the constant:
 
@@ -354,13 +354,13 @@ $$T_k$$ is the best degree-$$k$$ polynomial approximation to $$f$$ near $$x = a$
 
 ### 10.5 Taylor's Remainder Formula (Taylor's Inequality)
 
-The error in using $$T_k(x_0)$$ to approximate $$f(x_0)$$ is $$R_k(x_0) = f(x_0) - T_k(x_0)$$. If $$|f^{(k+1)}(z)| \leq M$$ for all $$z$$ between $$x_0$$ and $$a$$, then:
+The error in using $$T_k(x_0)$$ to approximate $$f(x_0)$$ is $$R_k(x_0) = f(x_0) - T_k(x_0)$$. If $$\vert f^{(k+1)}(z)\vert  \leq M$$ for all $$z$$ between $$x_0$$ and $$a$$, then:
 
-$$|R_k(x_0)| \leq \frac{M}{(k+1)!}|x_0 - a|^{k+1}$$
+$$\vert R_k(x_0)\vert  \leq \frac{M}{(k+1)!}\vert x_0 - a\vert ^{k+1}$$
 
-For $$f(x) = \sin x$$ or $$\cos x$$, all derivatives satisfy $$|f^{(k+1)}(z)| \leq 1$$, so $$M = 1$$ always works. Using this inequality, one can prove that $$e^x$$, $$\sin x$$, and $$\cos x$$ are each equal to their Maclaurin series for all $$x$$.
+For $$f(x) = \sin x$$ or $$\cos x$$, all derivatives satisfy $$\vert f^{(k+1)}(z)\vert  \leq 1$$, so $$M = 1$$ always works. Using this inequality, one can prove that $$e^x$$, $$\sin x$$, and $$\cos x$$ are each equal to their Maclaurin series for all $$x$$.
 
-> If $$|R_k(x_0)| \to 0$$ as $$k \to \infty$$, then the Taylor series truly equals $$f(x_0)$$ at that point.
+> If $$\vert R_k(x_0)\vert  \to 0$$ as $$k \to \infty$$, then the Taylor series truly equals $$f(x_0)$$ at that point.
 
 ---
 
@@ -408,17 +408,17 @@ Use it to estimate $$f(8.1) \approx T_2(8.1)$$, then apply Taylor's Inequality t
 |---------|-------------------|
 | Sequence limit | $$\lim_{n\to\infty} a_n = L$$; apply L'Hôpital via $$f(x)$$ if needed |
 | Monotone Convergence Thm | Bounded + monotone $$\Rightarrow$$ convergent |
-| Geometric series | $$\sum ar^{n-1} = a/(1-r)$$ for $$\|r\| < 1$$ |
+| Geometric series | $$\sum ar^{n-1} = a/(1-r)$$ for $$\vert r\vert  < 1$$ |
 | Divergence Test | $$\lim a_n \neq 0 \Rightarrow$$ diverges |
 | $$p$$-series | Converges iff $$p > 1$$ |
 | Integral Test | $$\sum a_n$$ and $$\int f\,dx$$ share convergence/divergence |
 | Limit Comparison Test | $$\lim a_n/b_n = c \in (0,\infty) \Rightarrow$$ same behavior |
-| AST | $$|a_n|$$ decreasing to 0 $$\Rightarrow$$ alternating series converges |
-| ASE Theorem | $$\|R_k\| \leq \|a_{k+1}\|$$ |
-| Ratio Test | $$L = \lim \|a_{n+1}/a_n\|$$; converges abs. if $$L < 1$$ |
+| AST | $$\vert a_n\vert $$ decreasing to 0 $$\Rightarrow$$ alternating series converges |
+| ASE Theorem | $$\vert R_k\vert  \leq \vert a_{k+1}\vert $$ |
+| Ratio Test | $$L = \lim \vert a_{n+1}/a_n\vert $$; converges abs. if $$L < 1$$ |
 | Power series | Radius of convergence via Ratio or Root Test |
 | Taylor series | $$\sum f^{(n)}(a)(x-a)^n/n!$$; unique if it exists |
-| Taylor's Inequality | $$\|R_k(x_0)\| \leq \frac{M}{(k+1)!}\|x_0-a\|^{k+1}$$ |
+| Taylor's Inequality | $$\vert R_k(x_0)\vert  \leq \frac{M}{(k+1)!}\vert x_0-a\vert ^{k+1}$$ |
 
 The deepest payoff of Chapter 11 is the realization that familiar functions like $$e^x$$, $$\sin x$$, and $$\cos x$$ are infinite polynomials — and that fact alone lets us integrate them over any interval, approximate them to any precision, and compute their values from scratch using only addition and multiplication.
 
