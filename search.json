@@ -9,7 +9,7 @@ sitemap: false
 {%- endcomment -%}
 {%- assign base = site.baseurl | default: "" -%}
 {%- comment -%} Template, listing and duplicate pages (/cv-json/ repeats /cv/) that only repeat other entries. Add search: false to any page's front matter to hide it too. {%- endcomment -%}
-{%- assign skip = "/sitemap/,/tags/,/categories/,/page-archive/,/collection-archive/,/archive-layout-with-content/,/non-menu-page/,/cv-json/" | split: "," -%}
+{%- assign skip = "/sitemap/,/tags/,/categories/,/page-archive/,/collection-archive/" | split: "," -%}
 {%- assign docs = site.posts -%}
 {%- for collection in site.collections -%}
   {%- if collection.label != "posts" and collection.output -%}
