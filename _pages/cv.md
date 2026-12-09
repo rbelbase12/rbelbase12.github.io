@@ -54,7 +54,7 @@ University of Idaho
 *Aug 2022 – Aug 2024*
 
 **Lecturer in Mathematics**
-Trinity International Secondary School, Kathmandu
+Trinity International College, Kathmandu
 *Jul 2018 – Jul 2022*
 
 **Mathematics Teacher**
