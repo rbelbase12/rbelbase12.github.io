@@ -33,3 +33,50 @@
     }
   }
 }
+
+/* ==========================================================================
+   LINK CARDS (grid of section links, e.g. "Explore" on the home page)
+   ========================================================================== */
+
+.page__content .link-cards,
+.link-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 1em;
+  margin: 1em 0 1.5em;
+
+  a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3em;
+    padding: 1.1em 1.2em;
+    border: 1px solid var(--global-border-color);
+    border-radius: 10px;
+    color: var(--global-text-color);
+    text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+
+    &:hover,
+    &:focus-visible {
+      text-decoration: none;
+      transform: translateY(-2px);
+      border-color: var(--global-link-color);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+    }
+
+    i {
+      font-size: 1.4em;
+      color: var(--global-link-color);
+      margin-bottom: 0.2em;
+    }
+  }
+
+  &__title {
+    font-weight: 700;
+  }
+
+  &__text {
+    font-size: $type-size-6;
+    color: var(--global-text-color-light);
+  }
+}

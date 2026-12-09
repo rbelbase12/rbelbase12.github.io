@@ -51,7 +51,25 @@ Outside of mathematics, I enjoy **Photography**, **Fishing**, and **Hiking**. Th
 
 ## Explore
 
-| | |
-|---|---|
-| [📄 **CV**](/cv/) — Education, experience & awards | [📚 **Teaching**](/teaching/) — Courses taught at UI & Nepal |
-| [🤝 **Research**](/portfolio/) — Research and Projects | [🔗 **Helpful Resources**](/markdown/) — Curated links in harmonic analysis |
+<div class="link-cards">
+  <a href="{{ site.baseurl }}/cv/">
+    <i class="fa-solid fa-file-lines" aria-hidden="true"></i>
+    <span class="link-cards__title">CV</span>
+    <span class="link-cards__text">Education, experience &amp; awards</span>
+  </a>
+  <a href="{{ site.baseurl }}/teaching/">
+    <i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i>
+    <span class="link-cards__title">Teaching</span>
+    <span class="link-cards__text">Courses taught at UI &amp; Nepal</span>
+  </a>
+  <a href="{{ site.baseurl }}/portfolio/">
+    <i class="fa-solid fa-flask" aria-hidden="true"></i>
+    <span class="link-cards__title">Research</span>
+    <span class="link-cards__text">Research and projects</span>
+  </a>
+  <a href="{{ site.baseurl }}/markdown/">
+    <i class="fa-solid fa-link" aria-hidden="true"></i>
+    <span class="link-cards__title">Helpful Resources</span>
+    <span class="link-cards__text">Curated links in harmonic analysis</span>
+  </a>
+</div>
