@@ -8,8 +8,8 @@ sitemap: false
   plain text, so the browser can search the whole site without a server.
 {%- endcomment -%}
 {%- assign base = site.baseurl | default: "" -%}
-{%- comment -%} Template and listing pages that only repeat other entries. Add search: false to any page's front matter to hide it too. {%- endcomment -%}
-{%- assign skip = "/sitemap/,/tags/,/categories/,/page-archive/,/collection-archive/,/archive-layout-with-content/,/non-menu-page/" | split: "," -%}
+{%- comment -%} Template, listing and duplicate pages (/cv-json/ repeats /cv/) that only repeat other entries. Add search: false to any page's front matter to hide it too. {%- endcomment -%}
+{%- assign skip = "/sitemap/,/tags/,/categories/,/page-archive/,/collection-archive/,/archive-layout-with-content/,/non-menu-page/,/cv-json/" | split: "," -%}
 {%- assign docs = site.posts -%}
 {%- for collection in site.collections -%}
   {%- if collection.label != "posts" and collection.output -%}
@@ -21,11 +21,17 @@ sitemap: false
 {%- for page in site.pages -%}
   {%- if page.title and page.search != false and page.sitemap != false -%}
     {%- unless skip contains page.url or page.url contains ".json" or page.url contains ".xml" or page.url contains "/assets/" or page.url == "/404.html" -%}
+      {%- assign keywords = "" -%}
+      {%- for link in site.data.navigation.main -%}
+        {%- if link.url == page.url -%}{%- assign keywords = link.title -%}{%- endif -%}
+      {%- endfor -%}
+      {%- if page.url == "/" -%}{%- assign keywords = "Home About" -%}{%- endif -%}
       {%- unless first -%},{%- endunless -%}{%- assign first = false %}
   {
     "title": {{ page.title | default: site.title | strip_html | jsonify }},
     "url": {{ base | append: page.url | jsonify }},
     "type": "page",
+    "keywords": {{ keywords | jsonify }},
     "excerpt": {{ page.excerpt | default: page.description | strip_html | strip_newlines | truncate: 200 | jsonify }},
     "content": {{ page.content | strip_html | replace: "{%", "" | replace: "{{", "" | normalize_whitespace | truncatewords: 400 | jsonify }}
   }
