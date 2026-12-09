@@ -1,0 +1,35 @@
+/* ==========================================================================
+   LINK PILLS (row of contact and profile links, e.g. on the home page)
+   ========================================================================== */
+
+
+.page__content .link-pills,
+.link-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em;
+  margin: 1em 0 1.5em;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    padding: 0.4em 0.9em;
+    border: 1px solid var(--global-border-color);
+    border-radius: 999px;
+    color: var(--global-text-color);
+    font-size: $type-size-6;
+    text-decoration: none;
+    transition: background 0.2s, border-color 0.2s, color 0.2s;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--global-border-color);
+      color: var(--global-link-color-hover);
+    }
+
+    i {
+      color: var(--global-link-color);
+    }
+  }
+}
