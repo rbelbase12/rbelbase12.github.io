@@ -26,4 +26,10 @@ Learn polar coordinates in four steps. Convert points between (x, y) and (r, θ)
 
 [Open the Polar Coordinates Lab →](/mathlab/polar-lab/){: .btn .btn--primary}
 
+### [Linear Algebra Lab](/mathlab/linear-algebra/)
+
+Learn linear algebra from first ideas to a full undergraduate course in 16 lessons, following the chapter order of Friedberg, Insel and Spence: vector spaces, bases and dimension, linear maps and matrices, systems, determinants, eigenvalues and diagonalization, inner products, least squares, and the spectral theorem and SVD. Each lesson has a worked example, practice problems with solutions and a quick check. Watch a 2×2 matrix bend the plane in the transformation explorer, and row reduce, invert, solve and diagonalize with exact fractions in the matrix workbench, every step shown.
+
+[Open the Linear Algebra Lab →](/mathlab/linear-algebra/){: .btn .btn--primary}
+
 *More labs coming soon.*

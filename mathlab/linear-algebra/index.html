@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linear Algebra Lab</title>
+<meta name="claude:search" content="An interactive linear algebra course and lab, created by Rajib Belbase, that follows the chapter order of Friedberg, Insel and Spence from vectors and fields to the spectral theorem and SVD. Sixteen lessons each have key ideas, a worked example, practice problems with hidden solutions and a self-check quiz, with progress saved. A transformation explorer shows a 2×2 matrix bending the grid, with determinant, eigenvectors and the unit circle's image. A matrix workbench row reduces with exact fractions and shows every step. Like an online textbook with a built-in matrix calculator.">
+<meta name="description" content="Learn linear algebra from vectors to the SVD: 16 lessons with worked examples, practice and quizzes, a 2×2 transformation explorer, and an exact-fraction matrix workbench that shows every step.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Same paper, ink and blueprint-blue system as the Polar Coordinates Lab.
+   PICTURE the live grid bent by a matrix (header and explorer)
+   LAYOUT lesson list beside the open lesson; explorer and workbench as full-width bands */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1115);--ink:light-dark(#121418,#e8eaef);--mut:light-dark(#596172,#9ba3b3);--grid:light-dark(#e2e8f1,#22272f);--axis:light-dark(#98a4b7,#4b5363);--c1:light-dark(#1d4ed8,#7ea6ff);--c2:light-dark(#e0531f,#ff8a5c);--c3:light-dark(#0f8f7e,#4fd1bd);--c4:light-dark(#8a3fc4,#c792f0);--c5:light-dark(#c2307a,#f07ab5);--c6:light-dark(#a87300,#f0b84a);--panel:light-dark(#f3f5f9,#161920);--line:light-dark(#d3d9e3,#2b303a);--band:light-dark(#1d4ed8,#14204f);--ok:light-dark(#0f7a4a,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+html{scroll-padding-top:76px}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.4vw,48px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+header.band{background:var(--band);color:#fff;padding-block:clamp(20px,2.6vw,34px)}
+h1{font-size:clamp(30px,4vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px}
+header p{margin:0 0 12px;max-width:62ch;color:#dfe7ff}
+.by{font-weight:600;color:#fff!important}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+.herofig{position:relative;height:clamp(220px,26vw,320px)}
+.herofig canvas{position:absolute;inset:0;width:100%;height:100%}
+.hpause{position:absolute;right:0;bottom:0;background:transparent;color:#fff;border-color:#ffffff66;font-size:13px;min-height:34px;padding:4px 12px}
+.hstats{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:16px}
+.hstats div{font-size:14px;color:#dfe7ff}.hstats b{display:block;font:500 26px/1.1 "IBM Plex Mono",monospace;color:#fff}
+h2{font-size:clamp(24px,2.8vw,32px);line-height:1.1;letter-spacing:-.015em;margin:0 0 6px}
+h2 small{display:block;font-size:15px;font-weight:600;color:var(--c1);letter-spacing:0;margin-bottom:6px}
+h3{font-size:19px;margin:26px 0 8px}
+.lead{margin:0 0 20px;max-width:70ch;color:var(--mut)}
+.alt{background:var(--panel);border-block:1px solid var(--line)}
+.stepnav{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:8px max(4vw,16px)}
+.stepnav .in{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.stepnav a{flex:none;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:500;font-size:15px;white-space:nowrap;min-height:40px;display:inline-flex;align-items:center}
+.stepnav a:hover{border-color:var(--c1)}
+.stepnav a.on{background:var(--c1);border-color:var(--c1);color:var(--bg)}
+button{font:500 15px "IBM Plex Sans",sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+button:hover{border-color:var(--c1)}
+button.on,.go{background:var(--c1);border-color:var(--c1);color:var(--bg)}
+.go{font-weight:600}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid color-mix(in srgb,var(--c1) 55%,transparent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.card{border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.box{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.scroll{overflow-x:auto}
+/* lessons */
+.learn{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);gap:28px;align-items:start}
+.toc{position:sticky;top:72px;max-height:calc(100vh - 90px);overflow:auto;padding-right:4px}
+.prog{margin-bottom:12px}
+.prog p{margin:0 0 6px;font-size:14px;color:var(--mut)}.prog p b{color:var(--ink)}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--ok);width:0}
+.toc h4{font-size:13px;color:var(--mut);margin:14px 0 4px;font-weight:600}
+.toc a{display:grid;grid-template-columns:1.9em minmax(0,1fr) auto;gap:6px;align-items:center;padding:7px 8px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px;line-height:1.3;min-height:40px}
+.toc a:hover{background:var(--panel)}
+.toc a.on{background:color-mix(in srgb,var(--c1) 12%,transparent);font-weight:600}
+.toc a span:first-child{font:13px "IBM Plex Mono",monospace;color:var(--mut)}
+.toc a .ck{color:var(--ok);font-weight:700}
+.tocsel{display:none;width:100%;font:16px "IBM Plex Sans",sans-serif;padding:10px;border:1px solid var(--axis);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+article{max-width:78ch}
+.kick{margin:0 0 4px;font-size:14px;font-weight:600;color:var(--c1)}
+.goals{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:14px 0 4px}
+.goals b{font-size:14px}.goals ul{margin:4px 0 0;padding-left:1.2em}
+.thm{border-left:4px solid var(--c1);background:color-mix(in srgb,var(--c1) 7%,transparent);padding:10px 14px;margin:12px 0;border-radius:0 8px 8px 0}
+ol.ax{columns:2;column-gap:28px;padding-left:1.4em}
+.ex{border:1px solid var(--line);border-radius:10px;padding:4px 16px;background:var(--bg)}
+mjx-container[display=true]{overflow-x:auto;overflow-y:hidden;max-width:100%;padding-block:2px}
+@media(max-width:600px){mjx-container[jax=CHTML]:not([display=true]){display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle}}
+ol.prac{padding-left:1.3em}ol.prac li{margin-bottom:12px}
+details{margin-top:6px}
+summary{cursor:pointer;color:var(--c1);font-weight:600;font-size:15px;min-height:32px;display:inline-flex;align-items:center}
+details>div{border-left:3px solid var(--ok);padding:4px 12px;margin-top:4px}
+.qz{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.qz p{margin:0 0 8px;font-weight:500}
+.qz .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.qz .opts button{border-radius:8px;text-align:left;font-weight:400}
+.qz .opts button.right{background:color-mix(in srgb,var(--ok) 16%,var(--bg));border-color:var(--ok)}
+.qz .opts button.wrong{background:color-mix(in srgb,var(--c2) 14%,var(--bg));border-color:var(--c2)}
+.fb{margin:8px 0 0;font-size:15px;min-height:0}.fb.yes{color:var(--ok)}.fb.no{color:var(--c2)}
+.pager{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}
+.done-msg{color:var(--ok);font-weight:600}
+/* explorer */
+.exgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;align-items:start}
+.fig{position:relative;aspect-ratio:1/1;max-height:640px;touch-action:none}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+.legend{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:13px;color:var(--mut);padding:8px 12px;border-top:1px solid var(--line)}
+.legend i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:5px}
+.mat{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;gap:6px 8px;align-items:center;margin:8px 0 4px}
+.mat .br{font:300 64px/1 "IBM Plex Sans",sans-serif;color:var(--mut);grid-row:span 2}
+.mat input{width:100%;font:18px "IBM Plex Mono",monospace;padding:8px;border:1px solid var(--axis);border-radius:8px;background:var(--bg);color:var(--ink);text-align:center;min-height:44px}
+.sl{display:grid;grid-template-columns:2.2em minmax(0,1fr);align-items:center;gap:8px;font:15px "IBM Plex Mono",monospace;min-height:40px}
+input[type=range]{width:100%;accent-color:var(--c1);height:30px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.stats div{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--panel)}
+.stats strong{display:block;font:500 18px "IBM Plex Mono",monospace;overflow-wrap:anywhere}
+.stats span{font-size:13px;color:var(--mut)}
+.chk{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:10px;font-size:15px}
+.chk label{display:flex;gap:6px;align-items:center;min-height:36px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--c1)}
+.note{font-size:14px;color:var(--mut);margin:10px 0 0}
+/* workbench */
+.wb{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:22px;align-items:start}
+label.lab{display:block;font-size:14px;font-weight:600;margin:0 0 4px}
+textarea{width:100%;font:16px/1.5 "IBM Plex Mono",monospace;padding:9px 10px;border:1px solid var(--axis);border-radius:8px;background:var(--bg);color:var(--ink);resize:vertical}
+.hint{font-size:13px;color:var(--mut);margin:4px 0 12px}
+.ops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}
+.ops button{border-radius:8px;padding:8px 10px;font-size:14px}
+#out{min-height:260px}
+#out .err{color:var(--c2);font-weight:600}
+#out h4{margin:16px 0 6px;font-size:16px}
+#out h4:first-child{margin-top:0}
+.steps{margin:6px 0 0;padding-left:1.4em}
+.steps li{margin-bottom:6px}
+.res{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--bg)}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:14px;font-weight:600;background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.pill.no{background:color-mix(in srgb,var(--c2) 14%,transparent);color:var(--c2)}
+table.tv{border-collapse:collapse;font:14px "IBM Plex Mono",monospace}
+.tv th,.tv td{border:1px solid var(--line);padding:5px 9px;text-align:left}
+.tv th{background:var(--panel);font-family:"IBM Plex Sans",sans-serif;font-weight:600}
+footer{font-size:14px;color:var(--mut)}
+@media(max-width:980px){.exgrid,.wb{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.learn{grid-template-columns:minmax(0,1fr)}.toc{display:none}.tocsel{display:block;margin-bottom:6px}.mprog{display:block}}
+@media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}.herofig{height:220px}.qz .opts{grid-template-columns:minmax(0,1fr)}ol.ax{columns:1}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+<script>
+window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},chtml:{scale:1},options:{enableMenu:false}};
+</script>
+</head>
+<body>
+<header class="band"><div class="in hero"><div>
+<h1>Linear Algebra Lab</h1>
+<p>Learn linear algebra from first ideas to a standard undergraduate course: vector spaces, linear maps and matrices, systems, determinants, eigenvalues, inner products and the SVD. Read each lesson, try it live, then check yourself.</p>
+<p class="by">Created by Rajib Belbase</p>
+<div class="hstats"><div><b>16</b>lessons</div><div><b>60+</b>practice problems</div><div><b>12</b>workbench tools</div></div>
+</div><div class="herofig"><canvas id="hero" aria-hidden="true"></canvas><button type="button" id="hpause" class="hpause" aria-pressed="false">Pause animation</button></div></div></header>
+<nav class="stepnav" aria-label="Sections"><div class="in"><a href="#learn" data-s="learn">Lessons</a><a href="#explore" data-s="explore">Transformation explorer</a><a href="#bench" data-s="bench">Matrix workbench</a><a href="#about" data-s="about">How to use</a></div></nav>
+
+<section class="band" id="learn"><div class="in learn">
+<aside>
+<div class="prog"><p><b id="pcount">0 of 16</b> lessons complete</p><div class="bar"><i id="pbar"></i></div></div>
+<label class="lab sr" for="tocsel" style="position:absolute;left:-9999px">Choose a lesson</label>
+<select id="tocsel" class="tocsel" aria-label="Choose a lesson"></select>
+<nav class="toc" id="toc" aria-label="Lessons"></nav>
+</aside>
+<article id="lesson" aria-live="polite"></article>
+</div></section>
+
+<section class="band alt" id="explore"><div class="in">
+<h2><small>See a matrix act</small>Transformation explorer</h2>
+<p class="lead">A 2×2 matrix sends every point of the plane somewhere new. Watch where the grid, the unit square and the unit circle go. Drag the purple vector <i>x</i> to see <i>Ax</i>.</p>
+<div class="exgrid">
+<div class="card"><div class="fig"><canvas id="ex" role="img" aria-label="The plane's grid transformed by the matrix A"></canvas></div>
+<div class="legend"><span><i style="color:var(--c2)"></i>A e₁ (column 1)</span><span><i style="color:var(--c3)"></i>A e₂ (column 2)</span><span><i style="color:var(--c4)"></i>x</span><span><i style="color:var(--c5)"></i>Ax</span><span><i style="color:var(--c6);border-top-style:dashed"></i>eigenvector lines</span></div></div>
+<div>
+<span class="lab" style="font-weight:600;font-size:14px">Matrix A</span>
+<div class="mat"><span class="br">[</span><input id="ea" inputmode="decimal" aria-label="a, row 1 column 1"><input id="eb" inputmode="decimal" aria-label="b, row 1 column 2"><span class="br">]</span><input id="ec" inputmode="decimal" aria-label="c, row 2 column 1"><input id="ed" inputmode="decimal" aria-label="d, row 2 column 2"></div>
+<div class="sl"><label for="sa">a</label><input type="range" id="sa" min="-3" max="3" step="0.1"></div>
+<div class="sl"><label for="sb">b</label><input type="range" id="sb" min="-3" max="3" step="0.1"></div>
+<div class="sl"><label for="sc">c</label><input type="range" id="sc" min="-3" max="3" step="0.1"></div>
+<div class="sl"><label for="sd">d</label><input type="range" id="sd" min="-3" max="3" step="0.1"></div>
+<div class="chips" id="presets" style="margin-top:8px"></div>
+<div class="chk"><label><input type="checkbox" id="oGrid" checked>Grid</label><label><input type="checkbox" id="oSq" checked>Unit square</label><label><input type="checkbox" id="oCirc">Unit circle → ellipse</label><label><input type="checkbox" id="oEig" checked>Eigenvector lines</label></div>
+<div class="row" style="margin-top:10px"><button type="button" class="go" id="anim">Animate from I to A</button><button type="button" id="toBench">Open A in the workbench</button></div>
+<div class="stats" id="exstats"></div>
+</div></div>
+</div></section>
+
+<section class="band" id="bench"><div class="in">
+<h2><small>Exact arithmetic, every step shown</small>Matrix workbench</h2>
+<p class="lead">Type a matrix, one row per line, entries separated by spaces or commas. Fractions like 3/4 and decimals are fine; answers stay exact. Lesson buttons load examples here.</p>
+<div class="wb">
+<div class="box">
+<label class="lab" for="wA">Matrix A</label>
+<textarea id="wA" rows="4" spellcheck="false">1 2 -1 1
+2 4 1 5
+1 2 2 4</textarea>
+<label class="lab" for="wB">Vector b or matrix B (for solve, least squares, A·B, A+B)</label>
+<textarea id="wB" rows="3" spellcheck="false">3
+12
+9</textarea>
+<p class="hint">Semicolons also separate rows: <code>1 2; 3 4</code></p>
+<span class="lab">Operation</span>
+<div class="ops" id="ops"></div>
+</div>
+<div class="res" id="out" aria-live="polite"></div>
+</div>
+</div></section>
+
+<section class="band alt" id="about"><div class="in">
+<h2>How to use the lab</h2>
+<div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(14em,1fr))">
+<div><strong>1. Read</strong><span>Each lesson opens with goals, then the key definitions and theorems in plain words.</span></div>
+<div><strong>2. Watch</strong><span>Work through the worked example, then press its buttons to rerun it in the workbench or explorer.</span></div>
+<div><strong>3. Practise</strong><span>Try each problem on paper before opening the solution. Check numeric answers in the workbench.</span></div>
+<div><strong>4. Check</strong><span>Answer every quick-check question correctly to mark the lesson complete. Progress is saved in this browser.</span></div>
+</div>
+<p class="note">Lessons 1–6 cover vector spaces, 7–9 linear transformations, 10–11 matrices and systems, 12 determinants, 13 diagonalization, and 14–16 inner product spaces.</p>
+</div></section>
+
+<footer class="band"><div class="in">
+<p style="margin:0 0 6px;color:var(--ink);font-size:15px"><b>Created by Rajib Belbase.</b></p>
+<p style="margin:0">Reference: Stephen H. Friedberg, Arnold J. Insel and Lawrence E. Spence, <i>Linear Algebra</i>, Pearson. The lessons follow its chapter order (Chapters 1–6); explanations, examples and exercises are written for this lab.</p>
+</div></footer>
+
+<script src="linalg.js"></script>
+<script src="content.js"></script>
+<script src="app.js"></script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-chtml.js"></script>
+</body>
+</html>
