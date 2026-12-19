@@ -26,4 +26,10 @@ Learn polar coordinates in four steps. Convert points between (x, y) and (r, θ)
 
 [Open the Polar Coordinates Lab →](/mathlab/polar-lab/){: .btn .btn--primary}
 
+### [Interactive Trigonometry Laboratory](/mathlab/trigonometry-lab/)
+
+A virtual trigonometry lab in six modules: the unit circle, right triangles, graphs of A sin(Bx + C) + D and friends, inverse functions, identities, and real-world applications such as heights, ramps, waves and bearings. Each module has theory, an interactive explorer, guided experiments and a quiz. Includes an assessment center with random problems, a searchable formula reference, and progress tracking saved in your browser.
+
+[Open the Trigonometry Lab →](/mathlab/trigonometry-lab/){: .btn .btn--primary}
+
 *More labs coming soon.*
